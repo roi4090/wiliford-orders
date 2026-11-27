@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="ויליפוד הזמנות – רועי לב">
+<meta property="og:description" content="הזמנת סחורה מויליפוד – רועי לב">
+<meta property="og:image" content="https://wiliford-orders.netlify.app/img/share-rl.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wiliford-orders.netlify.app/">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="apple-mobile-web-app-title" content="ויליפוד">
+<title>הזמנת סחורה ויליפוד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky header with search + section tabs, product grid, sticky order bar, slide-up summary sheet */
+:root{
+  --ink:#1d1d22;
+  --paper:#f5f5f7;
+  --card:#ffffff;
+  --line:#e4e4ea;
+  --muted:#6b6b78;
+  --accent:#e23b2e;
+  --accent-ink:#ffffff;
+  --navy:#ffffff;
+  --navy-ink:#1d1d22;
+  --frozen:#0f8f9e;
+  --dairy:#3b5bb5;
+  --deli:#b5603b;
+  --ok:#1f8a4c;
+  --danger:#b3261e;
+  --font-display:"Rubik","Assistant",system-ui,sans-serif;
+  --font-body:"Assistant","Rubik",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#ececf1;--paper:#121215;--card:#1c1c21;--line:#2e2e36;--muted:#a0a0ad;
+    --accent:#ff5a4d;--accent-ink:#ffffff;--navy:#1c1c21;--navy-ink:#ececf1;
+    --frozen:#2bb7c7;--dairy:#7d9bf0;--deli:#e08a63;--ok:#46c07c;--danger:#f08a80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#ececf1;--paper:#121215;--card:#1c1c21;--line:#2e2e36;--muted:#a0a0ad;
+  --accent:#ff5a4d;--accent-ink:#ffffff;--navy:#1c1c21;--navy-ink:#ececf1;
+  --frozen:#2bb7c7;--dairy:#7d9bf0;--deli:#e08a63;--ok:#46c07c;--danger:#f08a80;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;padding-bottom:96px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:var(--navy-ink);padding:14px 16px 10px;display:grid;gap:10px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.1;letter-spacing:.5px;margin:0;text-wrap:balance;color:var(--accent)}
+.brand small{opacity:.75;font-size:14px}
+.agent{font-size:15px;opacity:.95}
+.agent a{color:var(--accent);font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:3px}
+.search{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.search input{flex:1;background:transparent;border:0;padding:10px 0;color:var(--navy-ink);outline:none;min-width:0}
+.search input::placeholder{color:var(--navy-ink);opacity:.6}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--navy-ink);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:22px}
+.customer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.customer h2{margin:0;font-family:var(--font-display);font-size:17px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
+label.f input,label.f textarea{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font-weight:400}
+label.f textarea{min-height:44px;resize:vertical}
+.req{color:var(--danger)}
+
+.group{display:grid;gap:10px}
+.group-head{display:flex;align-items:center;gap:10px;position:sticky;top:var(--top-h,150px);z-index:5;background:var(--paper);padding:6px 0}
+.group-head h3{margin:0;font-family:var(--font-display);font-size:18px}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff}
+.chip.קפואים{background:var(--frozen)}.chip.מוצרי.חלב,.chip.dairy{background:var(--dairy)}.chip.deli{background:var(--deli)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
+.item.has{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.thumb{width:72px;height:72px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.thumb span{font-family:var(--font-display);font-weight:700;color:#8a95ad;font-size:22px}
+.info{display:grid;gap:3px;min-width:0}
+.name{font-weight:700;line-height:1.25}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.qty button.plus{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.qty input{width:52px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 4px;background:var(--card);font-weight:700;font-variant-numeric:tabular-nums}
+.qty .unit{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+
+.bar{position:fixed;inset:auto 0 0 0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:space-between}
+.bar .sum{font-weight:700;font-variant-numeric:tabular-nums}
+.bar .sum small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:12px;padding:12px 18px;box-shadow:0 4px 12px rgba(226,59,46,.18);font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.wa{background:#1f8a4c;color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(5,10,25,.5);z-index:40;display:none}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:41;background:var(--card);border-radius:16px 16px 0 0;max-height:88%;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:none}
+.open .sheet,.open .sheet-bg{display:block}
+.sheet-inner{max-width:640px;margin:0 auto;display:grid;gap:14px}
+.sheet h2{margin:0;font-family:var(--font-display);font-size:20px}
+.lines{display:grid;gap:6px}
+.line{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}
+.line b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.actions{display:grid;gap:8px}
+.note{font-size:13px;color:var(--muted)}
+.warn{color:var(--danger);font-weight:600;font-size:14px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:8px;z-index:60;font-weight:600;display:none}
+.welcome{position:fixed;inset:0;z-index:70;background:var(--card);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:48px 20px 24px}
+.welcome[hidden]{display:none}
+.w-inner{width:100%;max-width:380px;display:grid;justify-items:center;gap:14px;text-align:center}
+.w-icon{width:150px;height:150px;border-radius:34px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12);display:grid;place-items:center;align-content:center;gap:6px}
+.w-icon img{width:124px;height:auto;display:block}
+.w-icon span{font-family:var(--font-display);font-weight:700;color:#e23b2e;font-size:22px}
+.w-inner h2{margin:6px 0 0;font-family:var(--font-display);font-size:24px}
+.w-sub{margin:0;color:var(--muted);font-size:15px}
+.w-go{width:100%;font-size:18px;padding:14px}
+.w-tip{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:right;font-size:14px;line-height:1.6}
+.w-tip b{display:block;margin-bottom:2px}
+.w-home{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:inherit;cursor:pointer}
+.w-homes{width:100%}.w-ht{font-weight:700;font-size:14px;margin:2px 0 8px;text-align:center}.w-hb{display:flex;gap:10px}.w-hb .w-home{flex:1}.w-home.on{border-color:currentColor;border-width:2px}
+.w-tip .big{font-size:22px;vertical-align:middle}
+@media (prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
+@media (max-width:420px){.grid{grid-template-columns:1fr}.brand h1{font-size:30px}}
+#store.need{border-color:#e23b2e!important;box-shadow:0 0 0 3px rgba(226,59,46,.25)!important;background:#fff6f5}
+#ofv{position:fixed;inset:0;background:#e9e9ec;z-index:200;overflow:auto;-webkit-overflow-scrolling:touch}
+#ofv .obar{position:sticky;top:0;display:flex;gap:8px;justify-content:space-between;padding:10px 12px;background:#e9e9ec;z-index:2}
+#ofv .obar button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;background:#fff;color:#222;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#ofv .obar .pr{background:#d6201f;color:#fff}
+.oform{background:#fff;color:#111;max-width:820px;margin:0 auto 24px;padding:22px 20px 28px;font-family:Arial,"Assistant",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.oform .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #222;padding-bottom:10px}
+.oform .fh .br{display:flex;gap:12px;align-items:center}
+.oform .fh img{height:54px}
+.oform .fh h2{margin:0;font-size:22px}
+.oform .fh .sub{font-size:14px;color:#444}
+.oform .meta{font-size:13px;line-height:1.6;text-align:left;white-space:nowrap}
+.oform .cust{font-size:13px;margin:10px 0 8px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.oform table{width:100%;border-collapse:collapse;font-size:14px}
+.oform th,.oform td{border:1px solid #333;padding:5px 6px;text-align:right;vertical-align:middle}
+.oform th{background:#f1f1f1;font-size:13px}
+.oform td.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oform td.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+.oform tr.sec td{background:#fafafa;font-weight:700}
+.oform .tot{border:1px dashed #888;margin-top:8px;padding:6px 8px;font-weight:700;font-size:14px}
+.oform .notes{border:1px dashed #888;margin-top:8px;padding:6px 8px;font-size:13px;min-height:34px}
+.oform .sig{display:flex;justify-content:space-between;gap:16px;margin-top:34px;font-size:12px;color:#555}
+.oform .sig div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
+@media(max-width:560px){.oform{padding:14px 10px}.oform table{font-size:12px}.oform th,.oform td{padding:4px 3px}.oform .fh img{height:40px}.oform .fh h2{font-size:18px}.oform .hidem{display:none}}
+@media print{body>*:not(#ofv){display:none!important}#ofv{position:static;background:#fff;overflow:visible}#ofv .obar{display:none}.oform{box-shadow:none;margin:0;max-width:none}}
+#ofv .obar .sv{background:#1a7f37;color:#fff}
+</style>
+</head>
+<body>
+<div class="welcome" id="welcome">
+  <div class="w-inner">
+    <div class="w-icon" aria-hidden="true">
+      <img src="img/logo.png" alt="ויליפוד">
+      <span>רועי לב</span>
+    </div>
+    <h2>ויליפוד הזמנות</h2>
+    <p class="w-sub">הזמנת סחורה מוויליפוד · סוכן רועי לב</p>
+    <button class="btn w-go" id="enter">כניסה להזמנות</button>
+    <div id="homeBtns" class="w-homes"><div class="w-ht">📲 הוספת אייקון למסך הבית</div><div class="w-hb"><button type="button" class="w-home" data-os="ios">🍎 אייפון</button><button type="button" class="w-home" data-os="android">🤖 אנדרואיד</button></div></div>
+    <div id="homeHelp" class="w-tip" hidden></div>
+  </div>
+</div>
+<header class="top" id="top">
+  <div class="brand"><h1>ויליפוד</h1><small>הזמנת סחורה · חלב · קפואים · מעדנייה</small></div>
+  <div class="agent">סוכן ויליפוד: <b>רועי לב</b> · <a href="tel:+972528286467">052-828-6467</a></div>
+  <label class="search" for="q"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="חיפוש מוצר או ברקוד" autocomplete="off"></label>
+  <div class="tabs" role="group" aria-label="קטגוריה">
+    <button class="tab" data-sec="" aria-pressed="true">הכל</button>
+    <button class="tab" data-sec="מוצרי חלב" aria-pressed="false">מוצרי חלב</button>
+    <button class="tab" data-sec="קפואים" aria-pressed="false">קפואים</button>
+    <button class="tab" data-sec="מעדנייה" aria-pressed="false">מעדנייה</button>
+    <button class="tab" data-sec="__sel" aria-pressed="false">מה שבחרתי</button>
+  </div>
+</header>
+
+<main>
+  <section class="customer" aria-labelledby="cust-h">
+    <h2 id="cust-h">פרטי החנות</h2>
+    <div class="fields">
+      <label class="f" for="store">שם החנות / הסניף<input id="store" autocomplete="organization" placeholder="למשל: רמי לוי מגדל העמק"></label>
+      <label class="f" for="date">תאריך אספקה רצוי<input id="date" type="date"></label>
+    </div>
+    <label class="f" for="notes">הערות להזמנה<textarea id="notes" placeholder="שעת קבלה, מוצר חלופי, וכו׳"></textarea></label>
+  </section>
+  <div id="list"></div>
+</main>
+
+<div class="bar">
+  <div class="sum" id="sum">אין מוצרים בהזמנה<small>בחרו כמות ליד כל מוצר</small></div>
+  <button class="btn" id="review" disabled>סיכום ושליחה</button>
+</div>
+
+<div id="sheetwrap">
+  <div class="sheet-bg" id="bg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h">
+    <div class="sheet-inner">
+      <h2 id="sh-h">סיכום ההזמנה</h2>
+      <div id="sh-store" class="note"></div>
+      <div class="lines" id="lines"></div>
+      <div id="sh-warn" class="warn"></div>
+      <div class="actions">
+        <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+        <a class="btn" id="mail" href="#" target="_blank" rel="noopener">שליחה במייל</a>
+        <button class="btn ghost" id="copy">העתקת ההזמנה</button>
+        <button class="btn ghost" id="close">חזרה לעריכה</button>
+      </div>
+      <p class="note">ההזמנה נפתחת בוואטסאפ או במייל עם כל הפרטים, וצריך ללחוץ שם "שלח". אם המייל לא נפתח, אפשר להעתיק ולשלוח ל־<span id="mailtxt"></span>.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SUPPLIER={phone:"972528286467",email:"levroei4090@gmail.com"};
+const PRODUCTS=[{"i":187,"sec":"מוצרי חלב","cat":"חמאה","n":"חמאה מקורית מפינלנד","s":"200 גרם","k":"55800064","u":20,"img":true},{"i":188,"sec":"מוצרי חלב","cat":"חמאה","n":"חמאה מלוחה מקורית מפינלנד","s":"200 גרם","k":"55800089","u":20,"img":true},{"i":190,"sec":"מוצרי חלב","cat":"חמאה","n":"חמאה","s":"200 גרם","k":"55800060","u":50,"img":true},{"i":192,"sec":"מוצרי חלב","cat":"חמאה","n":"ממרח חמאה מופחת שומן","s":"200 גרם","k":"55800118","u":12,"img":false},{"i":86,"sec":"מוצרי חלב","cat":"קצפת","n":"קצפת צמחית 24% (פרווה)","s":"1 ליטר","k":"55400308","u":12,"img":false},{"i":87,"sec":"מוצרי חלב","cat":"קצפת","n":"קצפת צמחית 24% (פרווה)","s":"500 מ״ל","k":"55400307","u":24,"img":false},{"i":88,"sec":"מוצרי חלב","cat":"קצפת","n":"קצפת צמחית 24% (פרווה)","s":"200 מ״ל","k":"55400306","u":24,"img":false},{"i":89,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת שמנת 18% טבעי","s":"200 גרם","k":"55300190","u":24,"img":true},{"i":308,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת שמנת VALIO עם שום","s":"180 גרם","k":"55330258","u":8,"img":false},{"i":309,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת שמנת VALIO עם עירית","s":"180 גרם","k":"55330259","u":8,"img":false},{"i":310,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת שמנת VALIO עם סלמון מעושן","s":"180 גרם","k":"55330264","u":8,"img":false},{"i":90,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת שמנת 18% טעם טבעי","s":"1 ק״ג","k":"55300158","u":6,"img":true},{"i":91,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"גבינת מסקרפונה","s":"250 גרם","k":"55330406","u":6,"img":true},{"i":93,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"פלפלים אדומים ממולאים גבינת שמנת בשמן","s":"220 גרם","k":"55610070","u":12,"img":false},{"i":248,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"לאבנה 5%","s":"250 גרם","k":"55330266","u":12,"img":true},{"i":249,"sec":"מוצרי חלב","cat":"גבינות שמנת","n":"לאבנה שמן זית וזעתר","s":"250 גרם","k":"55330267","u":12,"img":true},{"i":94,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינה בולגרית מעודנת 18% (4×250 גרם)","s":"1 ק״ג","k":"55320046","u":6,"img":true},{"i":95,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינה בולגרית מעודנת 18%","s":"500 גרם","k":"55320044","u":12,"img":true},{"i":96,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינה בולגרית מעודנת 18%","s":"250 גרם","k":"55320043","u":12,"img":true},{"i":97,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"בולגרית מעודנת 5%","s":"250 גרם","k":"55320042","u":12,"img":true},{"i":98,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"קוביות בולגרית מעודנת 13%","s":"250 גרם","k":"55320045","u":12,"img":true},{"i":99,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"קוביות הבולגריה במי מלח","s":"400 גרם","k":"55320008","u":6,"img":true},{"i":100,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"קוביות הבולגריה במי מלח","s":"200 גרם","k":"55320007","u":6,"img":true},{"i":101,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"הבולגריה בקוביות עם שמן ותבלינים","s":"325 גרם","k":"55320005","u":12,"img":true},{"i":102,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינה בולגרית 20%","s":"350 גרם","k":"55330238","u":7,"img":true},{"i":103,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינת חלומי 23%","s":"250 גרם","k":"55300326","u":12,"img":true},{"i":104,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינת פטה נטולת לקטוז במי מלח 11%","s":"200 גרם","k":"55330252","u":12,"img":true},{"i":106,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"פטהלי ים תיכונית","s":"400 גרם","k":"55330150","u":6,"img":false},{"i":107,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"פטהלי ים תיכונית","s":"800 גרם","k":"55300304","u":6,"img":false},{"i":110,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינת רסטה 20%","s":"400/200 גרם","k":"55330160","u":12,"img":true},{"i":111,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"כדורי גבינת מוצרלה 20%","s":"400/200 גרם","k":"55330161","u":12,"img":true},{"i":112,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"אצבעות גבינת מוצרלה 20%","s":"400/200 גרם","k":"55330248","u":12,"img":true},{"i":113,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"בייבי מוצרלה 22%","s":"1 ק״ג","k":"55330198","u":6,"img":true},{"i":114,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"בייבי מוצרלה 22%","s":"250 גרם","k":"55330176","u":12,"img":true},{"i":115,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"צמות גבינה 25%","s":"200 גרם","k":"55330170","u":12,"img":true},{"i":116,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"אצבעות גבינה 25%","s":"200 גרם","k":"55330171","u":12,"img":true},{"i":117,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"גבינה בצורת צמות 25%","s":"200 גרם","k":"55330247","u":12,"img":true},{"i":118,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"שערות גבינה 25%","s":"200 גרם","k":"55330191","u":12,"img":true},{"i":250,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"מיקס גבינות בלקני מחלב כבשים ועיזים","s":"300 גרם","k":"55340180","u":null,"img":true},{"i":270,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"אושר עד – בולגרית מלוחה 20%","s":"","k":"96710034","u":12,"img":false},{"i":271,"sec":"מוצרי חלב","cat":"גבינות מלוחות","n":"אושר עד – בולגרית מלוחה 20%","s":"","k":"96710035","u":7,"img":false},{"i":119,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"מוצרלה רכה נטולת לקטוז 16%","s":"100 גרם","k":"55330194","u":6,"img":true},{"i":120,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"מוצרלה רכה חלבון גבוה 5%","s":"100 גרם","k":"55330193","u":12,"img":true},{"i":121,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"בוראטה 21%","s":"125 גרם","k":"55330183","u":6,"img":true},{"i":122,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת עיזים רכה 29%","s":"110 גרם","k":"55330323","u":8,"img":false},{"i":123,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת עיזים רכה עם עשבי תיבול 29%","s":"110 גרם","k":"55330324","u":8,"img":false},{"i":124,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה רכה בציפוי פסטו 15%","s":"110 גרם","k":"55330334","u":8,"img":false},{"i":125,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"טאפאס גבינות","s":"180 גרם","k":"55330365","u":11,"img":true},{"i":126,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"טאפאס גבינות","s":"150 גרם","k":"55330363","u":8,"img":true},{"i":127,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה כחולה 31%","s":"100 גרם","k":"55300137","u":24,"img":true},{"i":128,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת קשקבל 25%","s":"200 גרם","k":"55330172","u":24,"img":true},{"i":129,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת קשקבל 25%","s":"200 גרם","k":"55330239","u":24,"img":true},{"i":130,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת מנצ'גו 36% צ'אנק","s":"150 גרם","k":"55330352","u":8,"img":true},{"i":131,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת איבריקו 33% צ'אנק","s":"150 גרם","k":"55330351","u":8,"img":true},{"i":132,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת קשקבל 31% צ'אנק","s":"150 גרם","k":"55330350","u":8,"img":true},{"i":133,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת עיזים 32% צ'אנק","s":"150 גרם","k":"55330353","u":8,"img":true},{"i":134,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת פקורינו 36% צ'אנק","s":"150 גרם","k":"55330355","u":8,"img":true},{"i":135,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת צ'דר בשלה 35% צ'אנק","s":"200 גרם","k":"55320302","u":48,"img":false},{"i":136,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת צ'דר מיושנת וינטאג' 35% צ'אנק","s":"200 גרם","k":"55320303","u":12,"img":false},{"i":137,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת כבשים עם פטריות כמהין 36% צ'אנק","s":"150 גרם","k":"55330354","u":12,"img":false},{"i":138,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה קשה ומחית שום שחור 34% צ'אנק","s":"200 גרם","k":"55320130","u":8,"img":true},{"i":139,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה קשה עם רוטב פסטו 35% צ'אנק","s":"200 גרם","k":"55320131","u":8,"img":true},{"i":140,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה קשה ומחית פטריות כמהין 35% צ'אנק","s":"200 גרם","k":"55320132","u":8,"img":true},{"i":141,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינה קשה ומחית שום שחור 35% צ'אנק","s":"200 גרם","k":"55320133","u":8,"img":true},{"i":142,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גרנה פדנו מגורדת","s":"100 גרם","k":"55300058","u":20,"img":true},{"i":143,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גרנה פדנו משולש","s":"150 גרם","k":"55300060","u":34,"img":true},{"i":144,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'יאנו רג'יאנו מגורדת","s":"100 גרם","k":"55300053","u":20,"img":true},{"i":145,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'יאנו רג'יאנו משולש","s":"150 גרם","k":"55300050","u":34,"img":true},{"i":146,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת פרמזן משולש","s":"200 גרם","k":"55300200","u":30,"img":true},{"i":147,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גרנה פדנו משולש","s":"200 גרם","k":"55300202","u":20,"img":true},{"i":148,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גרנה פדנו משולש","s":"150 גרם","k":"55300201","u":20,"img":true},{"i":149,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'נו משולש","s":"200 גרם","k":"55300077","u":25,"img":true},{"i":150,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'נו משולש","s":"150 גרם","k":"55300074","u":34,"img":true},{"i":151,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת ברי","s":"125 גרם","k":"55301287","u":48,"img":true},{"i":152,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת קממבר","s":"125 גרם","k":"55301288","u":48,"img":true},{"i":153,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גבינת קממבר","s":"200 גרם","k":"55301296","u":48,"img":true},{"i":245,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'נו משולש","s":"150 גרם","k":"55300111","u":20,"img":true},{"i":246,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"פרמג'נו משולש","s":"200 גרם","k":"55300113","u":20,"img":true},{"i":247,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"סטרצ'טלה גבינה רכה 21%","s":"150 גרם","k":"55330245","u":null,"img":true},{"i":260,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"טאפאס גבינות","s":"500 גרם","k":"55330366","u":7,"img":false},{"i":272,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"אושר עד – גבינת ברי","s":"1 ק״ג","k":"96710038","u":null,"img":false},{"i":273,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"אושר עד – צ'דר בשלה","s":"300 גרם","k":"96710040","u":35,"img":false},{"i":274,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"אושר עד – גבינת פרמזן","s":"1.1 ק״ג","k":"96710043","u":16,"img":false},{"i":277,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גאודה הולנד צ'אנק","s":"200 גרם","k":"55330268","u":10,"img":false},{"i":278,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גאודה צ'ילי צ'אנק","s":"200 גרם","k":"55330273","u":10,"img":false},{"i":279,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גאודה כמון צ'אנק","s":"200 גרם","k":"55330274","u":10,"img":false},{"i":280,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"גאודה מיושנת צ'אנק","s":"200 גרם","k":"55330276","u":10,"img":false},{"i":282,"sec":"מוצרי חלב","cat":"גבינות מיוחדות","n":"רמי לוי – גבינת פרמזן משולשים","s":"200 גרם","k":"96800006","u":25,"img":false},{"i":154,"sec":"מוצרי חלב","cat":"גבינות שונות","n":"פרוסות גבינה מותכת בטעם צ'דר","s":"800 גרם","k":"55330340","u":12,"img":true},{"i":155,"sec":"מוצרי חלב","cat":"גבינות שונות","n":"פרוסות גבינה מותכת בטעם צ'דר","s":"150 גרם","k":"55330342","u":40,"img":true},{"i":156,"sec":"מוצרי חלב","cat":"גבינות שונות","n":"פרוסות גבינה מותכת בטעם גאודה","s":"150 גרם","k":"55330341","u":40,"img":true},{"i":157,"sec":"מוצרי חלב","cat":"גבינות שונות","n":"משולשי גבינה מותכת","s":"200 גרם","k":"55330096","u":16,"img":true},{"i":158,"sec":"מוצרי חלב","cat":"גבינות שונות","n":"גבינה מותכת למריחה","s":"200 גרם","k":"55330095","u":12,"img":true},{"i":159,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת גאודה 28% פרוסות","s":"1 ק״ג","k":"55340114","u":10,"img":true},{"i":160,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת גאודה 28% פרוסות","s":"600 גרם","k":"55340172","u":16,"img":true},{"i":161,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת גאודה 28% פרוסות","s":"400 גרם","k":"55340050","u":16,"img":true},{"i":162,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת גאודה 28% פרוסות","s":"150 גרם","k":"55340130","u":24,"img":true},{"i":163,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת מוצרלה 24% פרוסות","s":"800 גרם","k":"55340126","u":10,"img":true},{"i":164,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת מוצרלה 24% פרוסות","s":"150 גרם","k":"55340117","u":20,"img":true},{"i":165,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת קשקבל 33% פרוסות","s":"200 גרם","k":"55340138","u":15,"img":true},{"i":166,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"צ'דר בשלה 35% פרוסות","s":"150 גרם","k":"55341078","u":14,"img":true},{"i":167,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינה צהובה קלאסית 28% פרוסות","s":"400 גרם","k":"55340162","u":24,"img":true},{"i":168,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת עיזים 30% פרוסות","s":"150 גרם","k":"55340129","u":20,"img":true},{"i":169,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"צהובה פרוסות Golden","s":"400 גרם","k":"55340039","u":24,"img":true},{"i":251,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גבינת אמנטל 28% פרוסות","s":"150 גרם","k":"55340135","u":20,"img":true},{"i":267,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"אושר עד – גאודה פרוסה","s":"1 ק״ג","k":"96710026","u":10,"img":false},{"i":268,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"אושר עד – גאודה פרוסה קהילות","s":"1 ק״ג","k":"96710027","u":10,"img":false},{"i":269,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"אושר עד – מוצרלה פרוסה","s":"600 גרם","k":"96710042","u":16,"img":false},{"i":300,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"גאודה טוסט פרוסות","s":"500 גרם","k":"55330279","u":12,"img":false},{"i":303,"sec":"מוצרי חלב","cat":"גבינות פרוסות","n":"צהובה קלאסית פרוסות (פיקוח)","s":"500 גרם","k":"55330290","u":12,"img":false},{"i":171,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת גאודה 27% מגורדת","s":"600 גרם","k":"55340173","u":12,"img":true},{"i":172,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת גאודה 27% מגורדת","s":"500 גרם","k":"55340093","u":12,"img":true},{"i":174,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת מוצרלה 27% מגורדת","s":"500 גרם","k":"55340120","u":12,"img":true},{"i":175,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת מוצרלה 27% מגורדת","s":"300 גרם","k":"55340174","u":14,"img":true},{"i":176,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת מוצרלה 27% מגורדת","s":"200 גרם","k":"55340108","u":12,"img":false},{"i":177,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"מיקס גבינות מגורדות 26%","s":"300 גרם","k":"55340101","u":14,"img":true},{"i":178,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"4 גבינות מגורדות 29%","s":"300 גרם","k":"55340107","u":14,"img":true},{"i":179,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"תערובת גבינות למק&צ'יז 28%","s":"300 גרם","k":"55340150","u":14,"img":true},{"i":181,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"פרמזנו מגורד למעדנייה","s":"90 גרם","k":"55300092","u":12,"img":true},{"i":183,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"צהובה מגורדת Golden","s":"500 גרם","k":"55340052","u":12,"img":true},{"i":184,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"צ'דר בשלה 31% מגורדת","s":"200 גרם","k":"55340122","u":12,"img":true},{"i":185,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינה צהובה קלאסית 28% מגורדת","s":"400 גרם","k":"55340163","u":12,"img":true},{"i":252,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת מוצרלה 25% מגורדת","s":"200 גרם","k":"55330173","u":null,"img":true},{"i":259,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"פרמז'ן מגורד","s":"500 גרם","k":"55330291","u":12,"img":false},{"i":261,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – מיקס 4 גבינות מגורדות","s":"600 גרם","k":"96710020","u":12,"img":false},{"i":262,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – מיקס 3 גבינות מגורדות","s":"600 גרם","k":"96710021","u":12,"img":false},{"i":263,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – מוצרלה מגורדת","s":"700 גרם","k":"96710023","u":16,"img":false},{"i":264,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – גאודה מגורדת","s":"1 ק״ג","k":"96710028","u":12,"img":false},{"i":265,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – גאודה מגורדת קהילות","s":"1 ק״ג","k":"96710029","u":12,"img":false},{"i":266,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"אושר עד – גאודה מגורדת","s":"800 גרם","k":"96710041","u":14,"img":false},{"i":281,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"רמי לוי – גבינת פרמזן בשייקר","s":"90 גרם","k":"96800005","u":12,"img":false},{"i":307,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"גבינת פרמזן בשייקר","s":"90 גרם","k":"55330511","u":12,"img":true},{"i":283,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"רמי לוי – גבינת מוצרלה מגורדת","s":"300 גרם","k":"96800008","u":20,"img":false},{"i":304,"sec":"מוצרי חלב","cat":"גבינות מגורדות","n":"צהובה קלאסית מגורדת (פיקוח)","s":"500 גרם","k":"55340164","u":20,"img":false},{"i":189,"sec":"מוצרי חלב","cat":"חמאה ומרגרינה","n":"חמאה מלוחה","s":"200 גרם","k":"55800067","u":50,"img":true},{"i":191,"sec":"מוצרי חלב","cat":"חמאה ומרגרינה","n":"חמאה","s":"250 גרם","k":"55800140","u":20,"img":true},{"i":193,"sec":"מוצרי חלב","cat":"חמאה ומרגרינה","n":"מרגרינה מופחתת שומן","s":"250 גרם","k":"55801026","u":30,"img":false},{"i":49,"sec":"מוצרי חלב","cat":"חטיפים מצוננים","n":"חטיף אוראו מצונן","s":"108 גרם","k":"55410615","u":14,"img":true},{"i":50,"sec":"מוצרי חלב","cat":"חטיפים מצוננים","n":"חטיף מילקה מצונן","s":"116 גרם","k":"55410616","u":14,"img":true},{"i":76,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי טבעי 2.7%","s":"250 מ״ל","k":"55100640","u":18,"img":true},{"i":77,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי תות שדה 1.2%","s":"250 מ״ל","k":"55100641","u":18,"img":true},{"i":78,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי פירות יער 1.2%","s":"250 מ״ל","k":"55100642","u":18,"img":true},{"i":79,"sec":"מוצרי חלב","cat":"משקאות","n":"איירן – משקה יוגורט בסגנון טורקי 1.8%","s":"250 מ״ל","k":"55110002","u":48,"img":true},{"i":80,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי טבעי 2.7%","s":"1 ליטר","k":"55100627","u":12,"img":true},{"i":81,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי תות שדה 1.2%","s":"1 ליטר","k":"55100625","u":12,"img":true},{"i":82,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה יוגורט פרוביוטי פירות יער 1.2%","s":"1 ליטר","k":"55100626","u":12,"img":true},{"i":83,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה שיבולת שועל","s":"1 ליטר","k":"50420012","u":10,"img":false},{"i":84,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה שיבולת שועל מאצ'ה","s":"250 מ״ל","k":"50420008","u":15,"img":false},{"i":85,"sec":"מוצרי חלב","cat":"משקאות","n":"משקה שיבולת שועל בטעם שוקולד","s":"250 מ״ל","k":"50420009","u":15,"img":false},{"i":253,"sec":"מוצרי חלב","cat":"רביולי","n":"רביולי גבינות","s":"250 גרם","k":"55451001","u":null,"img":true},{"i":254,"sec":"מוצרי חלב","cat":"רביולי","n":"רביולי פטריות","s":"250 גרם","k":"55451003","u":null,"img":true},{"i":255,"sec":"מוצרי חלב","cat":"רביולי","n":"רביולי ריקוטה ותרד","s":"250 גרם","k":"55451005","u":null,"img":true},{"i":0,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה","s":"485 גרם","k":"55900514","u":9,"img":true},{"i":1,"sec":"קפואים","cat":"פיצה","n":"פיצה עם טונה ובצל אדום","s":"575 גרם","k":"55900517","u":9,"img":true},{"i":2,"sec":"קפואים","cat":"פיצה","n":"פיצה עם ירקות בגריל","s":"570 גרם","k":"55900515","u":9,"img":true},{"i":3,"sec":"קפואים","cat":"פיצה","n":"פיצה עם עגבניות וריחן","s":"570 גרם","k":"55900516","u":9,"img":true},{"i":4,"sec":"קפואים","cat":"פיצה","n":"מיני פיצה מרגריטה","s":"290 גרם","k":"55900543","u":12,"img":true},{"i":5,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה","s":"320 גרם","k":"55900540","u":12,"img":true},{"i":6,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה זיתים","s":"320 גרם","k":"55900542","u":12,"img":true},{"i":7,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה פטריות","s":"325 גרם","k":"55900541","u":12,"img":true},{"i":8,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה – זוג","s":"2 × 320 גרם","k":"55900544","u":10,"img":false},{"i":9,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה זיתים – זוג","s":"2 × 320 גרם","k":"55900545","u":10,"img":true},{"i":306,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה קפואה – זוג","s":"2 × 350 גרם","k":"55900509","u":7,"img":false},{"i":10,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה ללא גלוטן","s":"280 גרם","k":"55900551","u":8,"img":true},{"i":11,"sec":"קפואים","cat":"פיצה","n":"בסיס לפיצה ללא גלוטן","s":"280 גרם","k":"55900550","u":8,"img":true},{"i":12,"sec":"קפואים","cat":"פיצה","n":"פיצה מרגריטה","s":"125 גרם","k":"55900503","u":24,"img":true},{"i":13,"sec":"קפואים","cat":"פיצה","n":"פיצה עם פטריות","s":"125 גרם","k":"55900505","u":24,"img":true},{"i":14,"sec":"קפואים","cat":"פיצה","n":"פיצה עם זיתים","s":"125 גרם","k":"55900504","u":24,"img":true},{"i":275,"sec":"קפואים","cat":"פיצה","n":"אושר עד – פיצה מרגריטה","s":"960 גרם","k":"96710036","u":8,"img":false},{"i":276,"sec":"קפואים","cat":"פיצה","n":"אושר עד – פיצה מרגריטה זיתים","s":"960 גרם","k":"96710037","u":8,"img":false},{"i":15,"sec":"קפואים","cat":"בצקים ומאפים","n":"קדאיף שערות בצק","s":"450 גרם","k":"55910110","u":12,"img":true},{"i":16,"sec":"קפואים","cat":"בצקים ומאפים","n":"כנאפה","s":"192.5 גרם","k":"55910146","u":24,"img":true},{"i":17,"sec":"קפואים","cat":"בצקים ומאפים","n":"מעטפות בצק פילו במילוי גבינת פטה","s":"300 גרם","k":"55910215","u":12,"img":true},{"i":18,"sec":"קפואים","cat":"בצקים ומאפים","n":"מעטפות בצק פילו במילוי גבינת פטה ותרד","s":"400 גרם","k":"55910214","u":12,"img":true},{"i":19,"sec":"קפואים","cat":"בצקים ומאפים","n":"מאפה פילו יווני ממולא גבינת פטה","s":"400 גרם","k":"55910210","u":12,"img":true},{"i":20,"sec":"קפואים","cat":"בצקים ומאפים","n":"מאפה פילו יווני ממולא גבינת פטה ותרד","s":"400 גרם","k":"55300286","u":12,"img":true},{"i":21,"sec":"קפואים","cat":"בצקים ומאפים","n":"פוקאצ'ה עם גבינת מוצרלה","s":"220 גרם","k":"55910150","u":12,"img":true},{"i":22,"sec":"קפואים","cat":"בצקים ומאפים","n":"פוקאצ'ה עם גבינת מוצרלה ופטריות","s":"220 גרם","k":"55910151","u":12,"img":true},{"i":23,"sec":"קפואים","cat":"בצקים ומאפים","n":"פוקאצ'ה איטלקית עם חמאת שום","s":"205 גרם","k":"55910127","u":20,"img":true},{"i":24,"sec":"קפואים","cat":"בצקים ומאפים","n":"באגט צרפתי עם חמאת שום","s":"350 גרם","k":"55910128","u":15,"img":true},{"i":25,"sec":"קפואים","cat":"בצקים ומאפים","n":"באגט צרפתי כפרי במילוי בטעם כמהין","s":"350 גרם","k":"55910137","u":15,"img":true},{"i":26,"sec":"קפואים","cat":"בצקים ומאפים","n":"בורקס מים עם גבינה","s":"300 גרם","k":"55910115","u":16,"img":true},{"i":27,"sec":"קפואים","cat":"בצקים ומאפים","n":"בורקס מים עם גבינה ותרד","s":"300 גרם","k":"55910116","u":16,"img":true},{"i":30,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס","s":"45 גרם","k":"55470070","u":48,"img":true},{"i":31,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ורוד ועיטור שוקולד לבן","s":"55 גרם","k":"55470029","u":6,"img":true},{"i":32,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס במילוי קרם בטעם דובדבנים","s":"65 גרם","k":"55470095","u":6,"img":true},{"i":33,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס במילוי קרם בטעם פירות","s":"70 גרם","k":"55470086","u":36,"img":true},{"i":34,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי שוקולד ופסי וניל","s":"55 גרם","k":"55470087","u":6,"img":true},{"i":35,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי וניל ופסי שוקולד","s":"55 גרם","k":"55470094","u":6,"img":true},{"i":36,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס במילוי קרם ושברי עוגיות","s":"70 גרם","k":"55470024","u":6,"img":true},{"i":37,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס בציפוי טעם קרמל","s":"55 גרם","k":"55470089","u":6,"img":true},{"i":38,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי גויאבה","s":"70 גרם","k":"55470027","u":6,"img":true},{"i":39,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי גויאבה","s":"70 גרם","k":"55470091","u":36,"img":true},{"i":40,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי אננס","s":"70 גרם","k":"55470028","u":6,"img":true},{"i":41,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי אננס","s":"70 גרם","k":"55470090","u":36,"img":true},{"i":42,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי תות שדה","s":"65 גרם","k":"55470026","u":6,"img":true},{"i":43,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי תות שדה","s":"65 גרם","k":"55470092","u":36,"img":true},{"i":44,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס מילוי וציפוי שוקולד דובאי","s":"65 גרם","k":"55470097","u":6,"img":true},{"i":45,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס מילוי וציפוי מאצ'ה","s":"65 גרם","k":"55470098","u":6,"img":true},{"i":46,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי מסטיק פירות יער","s":"65 גרם","k":"55470025","u":6,"img":true},{"i":47,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ומילוי מסטיק פירות יער","s":"65 גרם","k":"55470093","u":36,"img":true},{"i":48,"sec":"קפואים","cat":"פינוקים מתוקים","n":"וופל בלגי קלאסי","s":"220 גרם","k":"55910140","u":8,"img":true},{"i":237,"sec":"קפואים","cat":"פינוקים מתוקים","n":"פטל מצופה שוקולד חלב מעולה","s":"150 גרם","k":"55410302","u":null,"img":true},{"i":238,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי ורוד ועיטור שוקולד לבן – יחידה","s":"55 גרם","k":"55470080","u":36,"img":true},{"i":239,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס במילוי קרם ושברי עוגיות – יחידה","s":"70 גרם","k":"55470081","u":36,"img":true},{"i":240,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס במילוי קרם בטעם דובדבנים – יחידה","s":"65 גרם","k":"55470082","u":36,"img":true},{"i":241,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי וניל ופסי עיטור – יחידה","s":"55 גרם","k":"55470083","u":36,"img":true},{"i":242,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס ציפוי שוקולד ופסי עיטור – יחידה","s":"55 גרם","k":"55470084","u":36,"img":true},{"i":243,"sec":"קפואים","cat":"פינוקים מתוקים","n":"דונאטס בציפוי טעם קרמל – יחידה","s":"55 גרם","k":"55470085","u":36,"img":true},{"i":244,"sec":"קפואים","cat":"פינוקים מתוקים","n":"וופל בלגי קלאסי מוקפא","s":"200 גרם","k":"55910143","u":12,"img":true},{"i":299,"sec":"קפואים","cat":"פינוקים מתוקים","n":"שישיית דונאטס בציפוי טעם וניל ופסי עיטור","s":"","k":"55474003","u":6,"img":false},{"i":51,"sec":"קפואים","cat":"ירקות קפואים","n":"אפונה ירוקה מוקפאת","s":"800 גרם","k":"55410122","u":12,"img":true},{"i":52,"sec":"קפואים","cat":"ירקות קפואים","n":"תחתיות ארטישוק מוקפאות","s":"400 גרם","k":"55410150","u":20,"img":true},{"i":53,"sec":"קפואים","cat":"ירקות קפואים","n":"שעועית ירוקה חתוכה מוקפאת","s":"800 גרם","k":"55410114","u":12,"img":true},{"i":54,"sec":"קפואים","cat":"ירקות קפואים","n":"גרעיני תירס מוקפאים","s":"800 גרם","k":"55410118","u":12,"img":true},{"i":55,"sec":"קפואים","cat":"ירקות קפואים","n":"פרחי ברוקולי מוקפאים","s":"700 גרם","k":"55410180","u":12,"img":true},{"i":56,"sec":"קפואים","cat":"ירקות קפואים","n":"גרגירי חומוס מוקפאים","s":"700 גרם","k":"55410170","u":18,"img":true},{"i":57,"sec":"קפואים","cat":"ירקות קפואים","n":"פרחי כרובית מוקפאים","s":"700 גרם","k":"55410160","u":14,"img":true},{"i":58,"sec":"קפואים","cat":"ירקות קפואים","n":"אדממה פולי סויה מוקפאים","s":"1 ק״ג","k":"55410102","u":12,"img":true},{"i":59,"sec":"קפואים","cat":"ירקות קפואים","n":"אדממה פולי סויה \"מאנצ'ו\"","s":"454 גרם","k":"55410101","u":20,"img":false},{"i":60,"sec":"קפואים","cat":"ירקות קפואים","n":"פולי סויה קלופים \"מאנצ'ו\"","s":"450 גרם","k":"55410100","u":20,"img":false},{"i":69,"sec":"קפואים","cat":"ירקות קפואים","n":"צ'יפס קלאסי","s":"2.5 ק״ג","k":"55410141","u":4,"img":false},{"i":70,"sec":"קפואים","cat":"ירקות קפואים","n":"צ'יפס קלאסי","s":"1 ק״ג","k":"55410140","u":10,"img":false},{"i":71,"sec":"קפואים","cat":"ירקות קפואים","n":"קריספי צ'יפס","s":"2.5 ק״ג","k":"55410142","u":4,"img":false},{"i":72,"sec":"קפואים","cat":"חטיפי גבינה לטיגון","n":"אצבעות מוצרלה בציפוי פירורי לחם","s":"350 גרם","k":"55960007","u":10,"img":true},{"i":73,"sec":"קפואים","cat":"חטיפי גבינה לטיגון","n":"טבעות גאודה בציפוי פירורי לחם","s":"350 גרם","k":"55960008","u":10,"img":true},{"i":74,"sec":"קפואים","cat":"חטיפי גבינה לטיגון","n":"כדורי גבינה וצ'ילי חלפיניו","s":"1 ק״ג","k":"59453003","u":4,"img":true},{"i":75,"sec":"קפואים","cat":"חטיפי גבינה לטיגון","n":"כדורי גבינה וצ'ילי חלפיניו","s":"400 גרם","k":"59453002","u":10,"img":true},{"i":194,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה בלוק","s":"","k":"55330082","u":null,"img":true},{"i":195,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה – פיקוח בלוק","s":"","k":"55330088","u":null,"img":true},{"i":305,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה פיקוח חצי קשה שקיל","s":"","k":"55330800","u":null,"img":false},{"i":196,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"מוצרלה בלוק","s":"","k":"55330408","u":null,"img":true},{"i":197,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גבינת ברי","s":"","k":"55301291","u":null,"img":true},{"i":198,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"קשקבל בלוק","s":"","k":"55330141","u":null,"img":true},{"i":199,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גבינת עיזים בלוק","s":"","k":"55330133","u":null,"img":true},{"i":200,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"צ'דר בשלה בלוק","s":"","k":"55320300","u":null,"img":true},{"i":201,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"אמנטל בלוק","s":"","k":"55330102","u":null,"img":true},{"i":202,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה עם עשבי תיבול ושום","s":"","k":"55301729","u":null,"img":false},{"i":203,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה עם כמון","s":"","k":"55301717","u":null,"img":false},{"i":204,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה עם עשבי תיבול","s":"","k":"55301736","u":null,"img":false},{"i":205,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה עם פטריות כמהין","s":"","k":"55301711","u":null,"img":false},{"i":206,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה עם בזיליקום ושום","s":"","k":"55330318","u":null,"img":false},{"i":232,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גאודה הולנדית בלוק 28%","s":"","k":"55301732","u":null,"img":true},{"i":233,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"צ'דר בלוק","s":"","k":"55320310","u":null,"img":false},{"i":234,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"גבינה מחלב כבשים – בלוק חצי קשה","s":"","k":"55330128","u":null,"img":true},{"i":235,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"בלוק בסגנון גאודה – שוק סיטונאי","s":"","k":"55330281","u":null,"img":false},{"i":236,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"הבולגרית בקוביות עם שמן ותבלינים","s":"2.4 ק״ג","k":"55320031","u":null,"img":true},{"i":256,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"שופרסל – בלוק גאודה 28%","s":"","k":"96010208","u":5,"img":true},{"i":257,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"שופרסל – בלוק מוצרלה 21%","s":"","k":"96010209","u":4,"img":true},{"i":258,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"שופרסל – בלוק אמנטל 29%","s":"","k":"96010213","u":null,"img":true},{"i":296,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"רמי לוי – קשקבל 30% שקיל","s":"","k":"96800036","u":null,"img":false},{"i":297,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"רמי לוי – צ'דר בשלה","s":"","k":"96800105","u":null,"img":false},{"i":298,"sec":"מעדנייה","cat":"גבינות מעדנייה – בלוקים","n":"קשקבל בלוק מספרד חצי קשה 31%","s":"","k":"55330146","u":null,"img":false},{"i":207,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גאודה הולנדית גלגל","s":"","k":"55301724","u":null,"img":true},{"i":208,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת עיזים גלגל","s":"","k":"55330107","u":null,"img":true},{"i":209,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת מנצ'גו מחלב כבשים גלגל","s":"","k":"55330105","u":null,"img":true},{"i":210,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת איבריקו גלגל","s":"","k":"55330106","u":null,"img":true},{"i":211,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת פקורינו מחלב כבשים גלגל","s":"","k":"55300066","u":null,"img":true},{"i":212,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת כבשים עם פטריות כמהין גלגל","s":"","k":"55330147","u":null,"img":true},{"i":213,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"מאסדם רבעים","s":"","k":"55302620","u":null,"img":true},{"i":214,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינה רכה מחלב בקר 21%","s":"1 ק״ג","k":"55330035","u":null,"img":true},{"i":215,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמז'נו רבעים","s":"","k":"55300078","u":null,"img":true},{"i":216,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמז'נו רג'יאנו רבעים","s":"","k":"55300069","u":null,"img":true},{"i":217,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גרנה פדנו שמיניות","s":"","k":"55300059","u":null,"img":true},{"i":218,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת עיזים רכה","s":"2 ק״ג","k":"55330326","u":null,"img":true},{"i":219,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינה קשה עם רוטב פיקנטי גלגל","s":"","k":"55710022","u":null,"img":true},{"i":220,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינה קשה עם רוטב פסטו גלגל","s":"","k":"55710023","u":null,"img":true},{"i":221,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינה קשה ומחית פטריות כמהין גלגל","s":"","k":"55710024","u":null,"img":true},{"i":222,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינה קשה ומחית שום שחור גלגל","s":"","k":"55710025","u":null,"img":true},{"i":223,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת דנהבלו בשלה עם עובש כחול 31%","s":"","k":"55300136","u":null,"img":true},{"i":224,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת גאודה מיושנת גלגל","s":"","k":"55301727","u":null,"img":true},{"i":225,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גלגל גאודה עם פסטו אדום","s":"","k":"55301741","u":null,"img":true},{"i":226,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גלגל גאודה עם צ'ילי 31%","s":"","k":"55301740","u":null,"img":true},{"i":227,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמז'נו רבעים 1.2 ק״ג","s":"","k":"55330514","u":null,"img":true},{"i":228,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמז'נו גלגל 5 ק״ג","s":"","k":"55330515","u":5,"img":true},{"i":229,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת פקורינו FORTE גלגל","s":"","k":"55330701","u":4,"img":true},{"i":230,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת פקורינו DOLCE גלגל","s":"","k":"55330700","u":4,"img":true},{"i":231,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"גבינת פקורינו רומנו DOP","s":"","k":"55330702","u":null,"img":false},{"i":284,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פקורינו פורטה צ'אנק שקיל","s":"","k":"55330292","u":null,"img":false},{"i":285,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – פרמזן שקיל שמיניות 27%","s":"","k":"96800004","u":null,"img":false},{"i":286,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – פרמזן גלגל שקיל","s":"","k":"96800505","u":null,"img":false},{"i":287,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – מנצ'גו מחלב כבשים שקיל","s":"","k":"96800030","u":null,"img":false},{"i":288,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גאודה גלגל מהולנד 30%","s":"","k":"96800033","u":null,"img":false},{"i":289,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גבינת עיזים שקיל","s":"","k":"96800035","u":null,"img":false},{"i":290,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גבינת עיזים רכה שקיל","s":"","k":"96800037","u":null,"img":false},{"i":291,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – ברי צרפתית","s":"1 ק״ג","k":"96800040","u":null,"img":false},{"i":292,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – איבריקו שקיל","s":"","k":"96800042","u":null,"img":false},{"i":293,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גאודה עם פטריות כמהין","s":"","k":"96800106","u":null,"img":false},{"i":294,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גאודה עם עשבי תיבול ושום","s":"","k":"96800108","u":null,"img":false},{"i":295,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"רמי לוי – גאודה עם בזיל","s":"","k":"96800109","u":null,"img":false},{"i":301,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמזן שקיל 1.2 ק״ג","s":"","k":"55330512","u":null,"img":false},{"i":302,"sec":"מעדנייה","cat":"גבינות מעדנייה – גלגלים ורבעים","n":"פרמזן גלגל שקיל","s":"","k":"55330513","u":null,"img":false},{"i":109,"sec":"מעדנייה","cat":"גבינות מעדנייה – מגורדות ושונות","n":"גבינת רסטה 20%","s":"4 ק״ג","k":"55330135","u":4,"img":true},{"i":170,"sec":"מעדנייה","cat":"גבינות מעדנייה – מגורדות ושונות","n":"גבינת גאודה 27% מגורדת","s":"2 ק״ג","k":"55340004","u":12,"img":true},{"i":173,"sec":"מעדנייה","cat":"גבינות מעדנייה – מגורדות ושונות","n":"גבינת מוצרלה 27% מגורדת","s":"2 ק״ג","k":"55340005","u":12,"img":true},{"i":28,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"בורקס מים עם גבינה – מוסדי","s":"10.5 ק״ג","k":"55920025","u":4,"img":true},{"i":61,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"אפונה ירוקה – מוסדי","s":"2 ק״ג","k":"55410121","u":5,"img":true},{"i":62,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"אפונה ירוקה – מוסדי","s":"2.5 ק״ג","k":"55410106","u":4,"img":true},{"i":63,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"שעועית ירוקה חתוכה – מוסדי","s":"2 ק״ג","k":"","u":5,"img":false},{"i":64,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"שעועית ירוקה חתוכה – מוסדי","s":"2.5 ק״ג","k":"55410110","u":4,"img":true},{"i":65,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"לקט אפונה וגזר – מוסדי","s":"2.5 ק״ג","k":"55410112","u":4,"img":true},{"i":66,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"תערובת ירקות – מוסדי","s":"2.5 ק״ג","k":"55410113","u":4,"img":true},{"i":67,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"גרעיני תירס – מוסדי","s":"2.5 ק״ג","k":"55410117","u":4,"img":true},{"i":68,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"גזר גמדי – מוסדי","s":"2.5 ק״ג","k":"55410115","u":4,"img":true},{"i":105,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"גבינה בסגנון פטה ים תיכונית – מוסדי","s":"13.5 ק״ג","k":"55300287","u":6,"img":false},{"i":182,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"צהובה מגורדת Golden – מוסדי","s":"2 ק״ג","k":"55340011","u":6,"img":true},{"i":186,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"תערובת לפיצה (גאודה ומוצרלה) – מוסדי","s":"2 ק״ג","k":"5534007","u":null,"img":true},{"i":92,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"פלפלים אדומים ממולאים גבינת שמנת בשמן","s":"1.55 ק״ג","k":"55610072","u":6,"img":false},{"i":180,"sec":"מעדנייה","cat":"מוצרים מוסדיים","n":"פרמזנו מגורד","s":"1 ק״ג","k":"55300065","u":12,"img":true}];
+const HIDE=new Set();const CHAIN_ONLY=[256, 257, 258, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 281, 282, 283, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 299, 301, 302, 305, 307, 308, 309, 310];
+let CUST="";
+const AL62="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SHOPS={"2010189":"שופרסל דיל פרדס חנה","2010281":"שופרסל דיל מגדל העמק","2010361":"שופרסל דיל מגדל העמק","2030141":"שופרסל דיל יוקנעם","2030365":"שופרסל שלי כרכור","2070098":"שופרסל דיל אלונים","2070142":"שופרסל דיל זכרון יעקב","2070228":"שופרסל שלי בנימינה","2122960":"מגה בעיר נוף זכרון","2150119":"קרפור כרכור מרקט","2152730":"זול בשפע מגדל העמק","2670656":"אלונית עין שמר","2720034":"ויקטורי טבעון","2720046":"ויקטורי רמת ישי","2733027":"רמי לוי שוק השקמה פרדס חנה","2733079":"רמי לוי ביג כפר החורש","2734002":"ב.ה לוי זכרון","2931012":"סטופ מרקט יוקנעם","2933001":"אושר עד מגדל העמק","2971028":"מחסני השוק קניון G יוקנעם","3010983":"אלפא א.מ נכסים","3017495":"תלם זכרון","3040027":"דלוויז","3040086":"דוד י. סיטונאות מזון","3050552":"המכולת טבעון","3100337":"קינג סטור בסמת טבעון","3150139":"סופר ספיר פרדס חנה","3150171":"סופר ספיר פרדס חנה","3150849":"סופר ספיר בנימינה","3151577":"סופר תלם גבעת עדה","3152250":"סיטי מרקט פרדס חנה כרכור","3160145":"קרפור טבעון","3170193":"פוליצר כרכור","3170331":"פוליצר פרדס חנה","3190179":"קשת טעמים יוקנעם","3210475":"רוסמן ביג מגדל העמק","3213046":"שוק הרצל כרכור","3213047":"שוק הרצל מגדל העמק","3213069":"שוק הרצל רמת ישי","c3":"מינימרקט רבין טבעון","c9":"אייס פרי","c18":"סטופ הזורע"};
+let SHOP="",KC="";function readHide0(){HIDE.clear();CUST="";SHOP="";KC="";let h0=location.hash||"";const ti=h0.indexOf("~");if(ti>=0&&h0.indexOf("#of-")!==0){try{SHOP=decodeURIComponent(h0.slice(ti+1)).trim().slice(0,80)}catch(e){}h0=h0.slice(0,ti)}{const km=h0.match(/-k-([0-9a-z]+)$/);if(km){if(SHOPS[km[1]]){SHOP=SHOPS[km[1]];KC=km[1]}h0=h0.slice(0,km.index)}}const m=h0.match(/^#(?:([rbg])-([0-9a-zA-Z]+))?(?:-?u-([0-9a-z]+))?$/);if(!m)return;
+  if(m[3])CUST=m[3];if(!m[1])return;const code=m[2];
+  if(m[1]==="r"){let pos=0,h=false,acc=0;for(const ch of code){const v=AL62.indexOf(ch);if(v<0)return;acc+=v;if(v===61)continue;if(h)for(let k=0;k<acc;k++)HIDE.add(pos+k);pos+=acc;acc=0;h=!h}return}
+  const base=m[1]==="b"?62n:36n,al=m[1]==="b"?AL62:AL62.slice(0,36);let b=0n;for(const ch of code){const v=al.indexOf(ch);if(v<0)return;b=b*base+BigInt(v)}
+  let i=0;while(b>0n){if(b&1n)HIDE.add(i);b>>=1n;i++}}
+function readHide(){readHide0();if(!HIDE.size)CHAIN_ONLY.forEach(i=>HIDE.add(i))}
+readHide();
+window.addEventListener("hashchange",()=>{readHide();render();updateBar()});
+const DRAFT_KEY="order-draft-v1";
+let qty={}, sec="", query="";
+try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");qty=d.qty||{};["store","notes"].forEach(k=>{if(d[k])document.getElementById(k).value=d[k]})}catch(e){}
+const unitOf=p=>p.u?"קרט׳":"יח׳";
+const chipClass=s=>s==="קפואים"?"קפואים":s==="מוצרי חלב"?"dairy":"deli";
+function save(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({qty,store:store.value,notes:notes.value}))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const q=query.trim();
+  const rows=PRODUCTS.filter(p=>{
+    if(HIDE.has(p.i)) return false;
+    if(sec==="__sel") return qty[p.i]>0;
+    if(sec && p.sec!==sec) return false;
+    if(q && !(p.n.includes(q)||p.k.includes(q)||p.cat.includes(q)||p.s.includes(q))) return false;
+    return true;
+  });
+  const groups=[];let cur=null;
+  rows.forEach(p=>{const key=p.sec+"|"+p.cat;if(!cur||cur.key!==key){cur={key,sec:p.sec,cat:p.cat,items:[]};groups.push(cur)}cur.items.push(p)});
+  const list=document.getElementById("list");
+  if(!rows.length){list.innerHTML=`<p class="empty">${sec==="__sel"?"עוד לא נבחרו מוצרים":"לא נמצאו מוצרים"}</p>`;return}
+  list.innerHTML=groups.map(g=>`<section class="group"><div class="group-head"><h3>${esc(g.cat)}</h3><span class="chip ${chipClass(g.sec)}">${esc(g.sec)}</span></div><div class="grid">${g.items.map(card).join("")}</div></section>`).join("");
+}
+function card(p){
+  const v=qty[p.i]||0;
+  const th=p.img?`<img src="img/${p.k}.jpg" alt="" loading="lazy">`:`<span>${esc(p.n.trim()[0]||"")}</span>`;
+  const meta=[p.s, p.u?`${p.u} יח׳ בקרטון`:"", p.k?`ברקוד ${p.k}`:""].filter(Boolean).map(m=>`<span>${esc(m)}</span>`).join("");
+  return `<div class="item${v?" has":""}" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div>
+  <div class="qty"><button class="minus" data-a="-" aria-label="הפחתה">−</button><input id="q${p.i}" inputmode="numeric" value="${v||""}" placeholder="0" aria-label="כמות ${esc(p.n)}"><button class="plus" data-a="+" aria-label="הוספה">+</button><span class="unit">${unitOf(p)}</span></div></div></div>`;
+}
+function setQty(i,v){v=Math.max(0,Math.min(999,parseInt(v,10)||0));if(v)qty[i]=v;else delete qty[i];save();updateBar();
+  const el=document.querySelector(`.item[data-i="${i}"]`);if(el){el.classList.toggle("has",!!v);const inp=el.querySelector("input");if(document.activeElement!==inp)inp.value=v||""}}
+document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".item").dataset.i;setQty(i,(qty[i]||0)+(b.dataset.a==="+"?1:-1))});
+document.getElementById("list").addEventListener("input",e=>{if(e.target.matches(".qty input")){const i=+e.target.closest(".item").dataset.i;setQty(i,e.target.value.replace(/\D/g,""))}});
+function chosen(){return PRODUCTS.filter(p=>qty[p.i]>0&&!HIDE.has(p.i))}
+function updateBar(){const c=chosen();const n=c.length,tot=c.reduce((a,p)=>a+qty[p.i],0);
+  document.getElementById("sum").innerHTML=n?`${n} מוצרים בהזמנה<small>סה״כ ${tot} קרטונים / יחידות</small>`:`אין מוצרים בהזמנה<small>בחרו כמות ליד כל מוצר</small>`;
+  document.getElementById("review").disabled=!n}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{sec=t.dataset.sec;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===t));render();window.scrollTo({top:0})}));
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value;if(sec==="__sel"){sec="";document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sec===""))}render()});
+["store","notes"].forEach(k=>document.getElementById(k).addEventListener("input",save));
+
+function orderText(){
+  const c=chosen();const d=document.getElementById("date").value;const nt=notes.value.trim();
+  const SN=store.value.trim()||SHOP;let t=SN?`*הזמנה חדשה – ${SN}*`:`*הזמנה חדשה*`;
+  if(d){const [y,m,dd]=d.split("-");t+=`\nאספקה: ${dd}/${m}`}
+  if(CUST){
+    t+=`\nסה״כ ${c.length} מוצרים`;if(nt)t+=`\nהערות: ${nt}`;
+    const enc=c.map(p=>p.i.toString(36)+"-"+qty[p.i].toString(36)).join("-");const dd=d?"-d-"+d.replace(/-/g,""):"";
+    const tm=Math.floor(Date.now()/60000).toString(36);const sv=store.value.trim()||SHOP;const useK=KC&&sv===SHOP;const tl=(useK?"":sv.slice(0,60))+(nt?"\n"+nt.slice(0,200):"");
+    t+=`\n\nטופס ההזמנה:\nhttps://wiliford-orders.netlify.app/#of-${CUST}-t-${tm}${dd}${useK?"-k-"+KC:""}-o-${enc}${tl?"~"+encodeURIComponent(tl):""}`;
+    return t;
+  }
+  let last="";
+  c.forEach(p=>{if(p.sec!==last){t+=`\n\n*${p.sec}*`;last=p.sec}
+    t+=`\n${qty[p.i]} ${unitOf(p)} · ${p.n}${p.s?" "+p.s:""}`});
+  t+=`\n\nסה״כ ${c.length} מוצרים`;
+  if(nt)t+=`\nהערות: ${nt}`;
+  return t;
+}
+function openSheet(){
+  const c=chosen();
+  document.getElementById("sh-store").textContent=(store.value.trim()||SHOP)?`חנות: ${store.value.trim()||SHOP}`:"";
+  document.getElementById("lines").innerHTML=c.map(p=>`<div class="line"><span>${esc(p.n)} ${esc(p.s)}</span><b>${qty[p.i]} ${unitOf(p)}</b></div>`).join("");
+  document.getElementById("sh-warn").textContent="";
+  const txt=orderText();
+  const wa=document.getElementById("wa"),ml=document.getElementById("mail");
+  wa.href=`https://wa.me/${SUPPLIER.phone}?text=${encodeURIComponent(txt)}`;
+  ml.href=`mailto:${SUPPLIER.email}?subject=${encodeURIComponent("הזמנה – "+(store.value.trim()||SHOP))}&body=${encodeURIComponent(txt)}`;
+  [wa,ml].forEach(a=>{a.style.pointerEvents="";a.style.opacity=""});
+  document.getElementById("sheetwrap").classList.add("open");
+}
+function closeSheet(){document.getElementById("sheetwrap").classList.remove("open")}
+document.getElementById("review").addEventListener("click",openSheet);
+
+document.getElementById("close").addEventListener("click",closeSheet);
+document.getElementById("bg").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+document.getElementById("mailtxt").textContent=SUPPLIER.email;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(orderText());toast("ההזמנה הועתקה")}catch(e){toast("לא ניתן להעתיק בדפדפן הזה")}});
+const store=document.getElementById("store"),notes=document.getElementById("notes");
+store.addEventListener("input",()=>{if(store.value.trim())store.classList.remove("need")});
+if(SHOP){store.value=SHOP;}
+function setTopH(){document.documentElement.style.setProperty("--top-h",document.getElementById("top").offsetHeight+"px")}
+window.addEventListener("resize",setTopH);setTopH();
+document.getElementById("enter").addEventListener("click",()=>{document.getElementById("welcome").hidden=true;try{sessionStorage.setItem("entered","1")}catch(e){};setTopH()});
+try{if(sessionStorage.getItem("entered"))document.getElementById("welcome").hidden=true}catch(e){}
+render();updateBar();
+function parseOF(h){if(!h||h.indexOf("#of-")!==0)return null;let tail="";const ti=h.indexOf("~");if(ti>=0){try{tail=decodeURIComponent(h.slice(ti+1))}catch(e){tail=h.slice(ti+1)}h=h.slice(0,ti)}
+  const parts=h.slice(4).split("-");const cust=parts[0];let d="",t=0,items=[],kc="";const di=parts.indexOf("d"),tI=parts.indexOf("t"),oi=parts.indexOf("o"),kI=parts.indexOf("k");if(kI>0&&(oi<0||kI<oi))kc=parts[kI+1]||"";
+  if(di>0)d=parts[di+1]||"";if(tI>0)t=parseInt(parts[tI+1],36)*60000;if(oi>0){const r=parts.slice(oi+1);for(let k=0;k+1<r.length;k+=2)items.push([parseInt(r[k],36),parseInt(r[k+1],36)])}
+  const nl=tail.indexOf("\n");let storeN=nl>=0?tail.slice(0,nl):tail;const note=nl>=0?tail.slice(nl+1):"";if(!storeN&&kc&&SHOPS[kc])storeN=SHOPS[kc];return {cust,d,t,items,storeN,note,raw:h}}
+function showOF(){const o=parseOF(location.hash);if(!o)return false;
+  const PM={};PRODUCTS.forEach(p=>PM[p.i]=p);const e=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const dt=o.t?new Date(o.t):null;const dd=dt?String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0")+"/"+dt.getFullYear():"—";const hh=dt?dt.toTimeString().slice(0,5):"—";
+  const sup=o.d&&o.d.length===8?o.d.slice(6)+"/"+o.d.slice(4,6)+"/"+o.d.slice(0,4):"—";
+  const SO=["קפואים","מוצרי חלב","מעדנייה"];const its=o.items.map(([i,q])=>({p:PM[i]||{n:"מוצר "+i,sec:"",s:"",k:""},q}));
+  its.sort((x,y)=>{const a=SO.indexOf(x.p.sec),b=SO.indexOf(y.p.sec);return (a<0?9:a)-(b<0?9:b)});
+  let rows="",last=null,n=0,cart=0;
+  its.forEach(({p,q})=>{if(p.sec!==last){rows+=`<tr class="sec"><td colspan="7">${e(p.sec||"")}</td></tr>`;last=p.sec}n++;const isC=!!p.u;const pc=isC?p.u:"";const tu=isC?q*p.u:q;if(isC)cart+=q;
+    rows+=`<tr><td class="n">${n}</td><td class="k">${e(p.k||"")}</td><td>${e(p.n+(p.s?" "+p.s:""))}</td><td class="n">${isC?q:""}</td><td class="n hidem">${pc}</td><td class="n">${tu}${!isC?" יח׳":""}</td><td class="n"></td></tr>`});
+  const adm="https://claude.ai/artifact/SGNBtseESwZTFpyGVHEcCE#ok-"+o.raw.slice(4).replace(/-t-[0-9a-z]+/,"").replace(/-k-[0-9a-z]+/,"")+(o.note?"~"+encodeURIComponent(o.note):"");
+  let v=document.getElementById("ofv");if(!v){v=document.createElement("div");v.id="ofv";document.body.appendChild(v)}
+  v.innerHTML=`<div class="obar"><a class="sv" href="${adm}" target="_blank" rel="noopener" style="font-weight:700;border-radius:10px;padding:9px 14px;text-decoration:none;background:#1a7f37;color:#fff">📥 שמירה בניהול</a><button class="pr" id="ofP">🖨️ הדפסה / PDF</button></div>
+  <div class="oform"><div class="fh"><div class="br"><img src="img/logo.png" alt="ויליפוד"><div><h2>טופס הזמנה</h2><div class="sub">ויליפוד · רועי לב</div></div></div>
+  <div class="meta">תאריך: ${dd}<br>שעה: ${hh}<br>אספקה: ${sup}</div></div>
+  <div class="cust"><span><b>לקוח:</b> ${e(o.storeN||"—")}</span></div>
+  <table><thead><tr><th>#</th><th>ברקוד</th><th>תאור הסחורה</th><th>קרטונים</th><th class="hidem">יח׳ בקרטון</th><th>סה״כ יח׳</th><th>סופק ✓</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tot">סה״כ ${n} מוצרים${cart?` · ${cart} קרטונים`:""}</div>
+  <div class="notes"><b>הערות:</b> ${e(o.note||"")}</div>
+  <div class="sig"><div>ליקוט</div><div>נהג</div><div>חתימת הלקוח</div></div></div>`;
+  v.hidden=false;document.body.style.overflow="hidden";document.getElementById("ofP").onclick=()=>{try{window.print()}catch(e){}};return true}
+showOF();window.addEventListener("hashchange",showOF);
+
+
+(function(){
+  const box=document.getElementById("homeBtns"),help=document.getElementById("homeHelp");if(!box)return;
+  if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone){box.hidden=true;return}
+  const T={ios:'<b>באייפון (Safari):</b>1. לחצו על כפתור השיתוף – הריבוע עם החץ למעלה ⬆️ (בתחתית המסך או ליד הכתובת).<br>2. גללו ובחרו <b style="display:inline">"הוסף למסך הבית"</b>.<br>3. לחצו "הוסף" למעלה.',
+    android:'<b>באנדרואיד (Chrome):</b>1. לחצו על שלוש הנקודות ⋮ בפינה למעלה.<br>2. בחרו <b style="display:inline">"הוספה למסך הבית"</b>.<br>3. לחצו "הוספה".'};
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-os]");if(!b)return;
+    box.querySelectorAll("[data-os]").forEach(x=>x.classList.toggle("on",x===b));
+    help.innerHTML=T[b.dataset.os];help.hidden=false;help.scrollIntoView({block:"nearest",behavior:"smooth"})});
+})();
+</script>
+</body>
+</html>
