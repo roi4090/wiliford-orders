@@ -357,7 +357,7 @@ function showOF(){const o=parseOF(location.hash);if(!o)return false;
   <div class="tot">סה״כ ${n} מוצרים${cart?` · ${cart} קרטונים`:""}</div>
   <div class="notes"><b>הערות:</b> ${e(o.note||"")}</div>
   <div class="sig"><div>ליקוט</div><div>נהג</div><div>חתימת הלקוח</div></div></div>`;
-  v.hidden=false;document.body.style.overflow="hidden";document.getElementById("ofP").onclick=()=>{try{window.print()}catch(e){}};return true}
+  v.hidden=false;document.body.style.overflow="hidden";document.getElementById("ofP").onclick=()=>{try{window.print()}catch(e){}};const sv=v.querySelector(".sv");sv.addEventListener("click",()=>{const u=sv.href;let ok=false;try{const ta=document.createElement("textarea");ta.value=u;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,u.length);ok=document.execCommand("copy");ta.remove()}catch(e){}try{if(navigator.clipboard)navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}});return true}
 showOF();window.addEventListener("hashchange",showOF);
 
 
