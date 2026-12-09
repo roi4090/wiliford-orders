@@ -242,7 +242,8 @@ let SHOP="",KC="";function readHide0(){HIDE.clear();CUST="";SHOP="";KC="";let h0
   if(m[1]==="r"){let pos=0,h=false,acc=0;for(const ch of code){const v=AL62.indexOf(ch);if(v<0)return;acc+=v;if(v===61)continue;if(h)for(let k=0;k<acc;k++)HIDE.add(pos+k);pos+=acc;acc=0;h=!h}return}
   const base=m[1]==="b"?62n:36n,al=m[1]==="b"?AL62:AL62.slice(0,36);let b=0n;for(const ch of code){const v=al.indexOf(ch);if(v<0)return;b=b*base+BigInt(v)}
   let i=0;while(b>0n){if(b&1n)HIDE.add(i);b>>=1n;i++}}
-function readHide(){readHide0();if(!HIDE.size)CHAIN_ONLY.forEach(i=>HIDE.add(i))}
+const OFFP=[76,77,78,79,80,81,82,83,84,85];
+function readHide(){readHide0();if(!HIDE.size)CHAIN_ONLY.forEach(i=>HIDE.add(i));OFFP.forEach(i=>HIDE.add(i))}
 readHide();
 window.addEventListener("hashchange",()=>{readHide();render();updateBar()});
 const DRAFT_KEY="order-draft-v1";
