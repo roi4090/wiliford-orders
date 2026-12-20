@@ -90,6 +90,12 @@ label.f textarea{min-height:44px;resize:vertical}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
 .item.has{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .item.eoff{opacity:.42;filter:grayscale(1)}
+.prev{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.prev[hidden]{display:none}
+.prev .box{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80%;overflow:auto}
+.prev h2{margin:0 0 4px;font-family:var(--font-display)}
+.prev .pl{font-size:14px;color:var(--muted);margin:8px 0 14px;line-height:1.6}
+.prev .acts{display:grid;gap:8px}
 .eb{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#1f8f4e;color:#fff;justify-self:start}
 .item.eoff .eb{background:#c9302c}
 .eg{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;margin-inline-start:4px}
@@ -234,6 +240,12 @@ body.edit .customer,body.edit #review{display:none}
     </div>
   </div>
 </div>
+<div class="prev" id="prev" hidden role="dialog" aria-modal="true" aria-labelledby="prev-h"><div class="box">
+  <h2 id="prev-h">להשתמש בהזמנה הקודמת?</h2>
+  <div id="prev-sub" class="note"></div>
+  <div id="prev-list" class="pl"></div>
+  <div class="acts"><button class="btn" id="prev-yes">כן, לטעון את ההזמנה הקודמת ולערוך</button><button class="btn ghost" id="prev-no">לא, להתחיל הזמנה חדשה</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -261,10 +273,23 @@ readHide();
 window.addEventListener("hashchange",()=>{readHide();render();updateBar()});
 const DRAFT_KEY="order-draft-v1";
 let qty={}, sec="", query="";
-try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");qty=d.qty||{};["store","notes"].forEach(k=>{if(d[k])document.getElementById(k).value=d[k]})}catch(e){}
+const LAST_KEY="order-last-v1";
+try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");qty=d.qty||{};
+  if(!d.v&&Object.keys(qty).length){try{if(!localStorage.getItem(LAST_KEY))localStorage.setItem(LAST_KEY,JSON.stringify({qty,t:0}))}catch(e){}qty={}}
+  ["store","notes"].forEach(k=>{if(d[k])document.getElementById(k).value=d[k]})}catch(e){}
 const unitOf=p=>p.u?"קרט׳":"יח׳";
 const chipClass=s=>s==="קפואים"?"קפואים":s==="מוצרי חלב"?"dairy":"deli";
-function save(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({qty,store:store.value,notes:notes.value}))}catch(e){}}
+function save(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:2,qty,store:store.value,notes:notes.value}))}catch(e){}}
+function markSent(){const q={};Object.keys(qty).forEach(k=>{if(qty[k]>0)q[k]=qty[k]});if(!Object.keys(q).length)return;try{localStorage.setItem(LAST_KEY,JSON.stringify({qty:q,t:Date.now()}));localStorage.setItem(DRAFT_KEY,JSON.stringify({v:2,qty:{},store:store.value,notes:""}))}catch(e){}}
+function prevOrder(){if(EDIT||(location.hash||"").indexOf("#of-")===0)return null;if(Object.keys(qty).some(k=>qty[k]>0))return null;
+  let L=null;try{L=JSON.parse(localStorage.getItem(LAST_KEY)||"null")}catch(e){}if(!L||!L.qty)return null;
+  const items=PRODUCTS.filter(p=>L.qty[p.i]>0&&!HIDE.has(p.i));return items.length?{L,items}:null}
+function showPrev(){const o=prevOrder();if(!o)return;const dt=o.L.t?new Date(o.L.t):null;
+  document.getElementById("prev-sub").textContent=(dt?`מתאריך ${dt.getDate()}/${dt.getMonth()+1} · `:"")+`${o.items.length} מוצרים`;
+  document.getElementById("prev-list").innerHTML=o.items.slice(0,8).map(p=>`${esc(p.n)} – <b>${o.L.qty[p.i]}</b> ${unitOf(p)}`).join("<br>")+(o.items.length>8?`<br>ועוד ${o.items.length-8} מוצרים…`:"");
+  const w=document.getElementById("prev");w.hidden=false;
+  document.getElementById("prev-yes").onclick=()=>{o.items.forEach(p=>{qty[p.i]=o.L.qty[p.i]});save();w.hidden=true;sec="__sel";document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sec==="__sel"));render();updateBar();toast("ההזמנה הקודמת נטענה – אפשר לשנות כמויות")};
+  document.getElementById("prev-no").onclick=()=>{w.hidden=true}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(){
@@ -350,16 +375,18 @@ document.getElementById("bg").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 document.getElementById("mailtxt").textContent=SUPPLIER.email;
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
-document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(orderText());toast("ההזמנה הועתקה")}catch(e){toast("לא ניתן להעתיק בדפדפן הזה")}});
+["wa","mail"].forEach(id=>document.getElementById(id).addEventListener("click",markSent));
+document.getElementById("copy").addEventListener("click",async()=>{markSent();try{await navigator.clipboard.writeText(orderText());toast("ההזמנה הועתקה")}catch(e){toast("לא ניתן להעתיק בדפדפן הזה")}});
 const store=document.getElementById("store"),notes=document.getElementById("notes");
 store.addEventListener("input",()=>{if(store.value.trim())store.classList.remove("need")});
 if(SHOP){store.value=SHOP;}
 function setTopH(){document.documentElement.style.setProperty("--top-h",document.getElementById("top").offsetHeight+"px")}
 window.addEventListener("resize",setTopH);setTopH();
-document.getElementById("enter").addEventListener("click",()=>{document.getElementById("welcome").hidden=true;try{sessionStorage.setItem("entered","1")}catch(e){};setTopH()});
+document.getElementById("enter").addEventListener("click",()=>{document.getElementById("welcome").hidden=true;try{sessionStorage.setItem("entered","1")}catch(e){};setTopH();setTimeout(showPrev,200)});
 try{if(sessionStorage.getItem("entered"))document.getElementById("welcome").hidden=true}catch(e){}
 if(EDIT)document.getElementById("welcome").hidden=true;
 render();updateBar();
+if(document.getElementById("welcome").hidden)setTimeout(showPrev,300);
 function parseOF(h){if(!h||h.indexOf("#of-")!==0)return null;let tail="";const ti=h.indexOf("~");if(ti>=0){try{tail=decodeURIComponent(h.slice(ti+1))}catch(e){tail=h.slice(ti+1)}h=h.slice(0,ti)}
   const parts=h.slice(4).split("-");const cust=parts[0];let d="",t=0,items=[],kc="";const di=parts.indexOf("d"),tI=parts.indexOf("t"),oi=parts.indexOf("o"),kI=parts.indexOf("k");if(kI>0&&(oi<0||kI<oi))kc=parts[kI+1]||"";
   if(di>0)d=parts[di+1]||"";if(tI>0)t=parseInt(parts[tI+1],36)*60000;if(oi>0){const r=parts.slice(oi+1);for(let k=0;k+1<r.length;k+=2)items.push([parseInt(r[k],36),parseInt(r[k+1],36)])}
