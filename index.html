@@ -89,6 +89,12 @@ label.f textarea{min-height:44px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
 .item.has{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.item.eoff{opacity:.42;filter:grayscale(1)}
+.eb{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#1f8f4e;color:#fff;justify-self:start}
+.item.eoff .eb{background:#c9302c}
+.eg{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;margin-inline-start:4px}
+body.edit .customer,body.edit #review{display:none}
+.edhead{background:#fff4d6;border:1px solid #e6c36a;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700}
 .thumb{width:72px;height:72px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
 .thumb img{max-width:100%;max-height:100%;object-fit:contain}
 .thumb span{font-family:var(--font-display);font-weight:700;color:#8a95ad;font-size:22px}
@@ -237,13 +243,20 @@ const HIDE=new Set();const CHAIN_ONLY=[256, 257, 258, 261, 262, 263, 264, 265, 2
 let CUST="";
 const AL62="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const SHOPS={"2010189":"שופרסל דיל פרדס חנה","2010281":"שופרסל דיל מגדל העמק","2010361":"שופרסל דיל מגדל העמק","2030141":"שופרסל דיל יוקנעם","2030365":"שופרסל שלי כרכור","2070098":"שופרסל דיל אלונים","2070142":"שופרסל דיל זכרון יעקב","2070228":"שופרסל שלי בנימינה","2122960":"מגה בעיר נוף זכרון","2150119":"קרפור כרכור מרקט","2152730":"זול בשפע מגדל העמק","2670656":"אלונית עין שמר","2720034":"ויקטורי טבעון","2720046":"ויקטורי רמת ישי","2733027":"רמי לוי שוק השקמה פרדס חנה","2733079":"רמי לוי ביג כפר החורש","2734002":"ב.ה לוי זכרון","2931012":"סטופ מרקט יוקנעם","2933001":"אושר עד מגדל העמק","2971028":"מחסני השוק קניון G יוקנעם","3010983":"אלפא א.מ נכסים","3017495":"תלם זכרון","3040027":"דלוויז","3040086":"דוד י. סיטונאות מזון","3050552":"המכולת טבעון","3100337":"קינג סטור בסמת טבעון","3150139":"סופר ספיר פרדס חנה","3150171":"סופר ספיר פרדס חנה","3150849":"סופר ספיר בנימינה","3151577":"סופר תלם גבעת עדה","3152250":"סיטי מרקט פרדס חנה כרכור","3160145":"קרפור טבעון","3170193":"פוליצר כרכור","3170331":"פוליצר פרדס חנה","3190179":"קשת טעמים יוקנעם","3210475":"רוסמן ביג מגדל העמק","3213046":"שוק הרצל כרכור","3213047":"שוק הרצל מגדל העמק","3213069":"שוק הרצל רמת ישי","c3":"מינימרקט רבין טבעון","c9":"אייס פרי","c18":"סטופ הזורע"};
-let SHOP="",KC="";function readHide0(){HIDE.clear();CUST="";SHOP="";KC="";let h0=location.hash||"";const ti=h0.indexOf("~");if(ti>=0&&h0.indexOf("#of-")!==0){try{SHOP=decodeURIComponent(h0.slice(ti+1)).trim().slice(0,80)}catch(e){}h0=h0.slice(0,ti)}{const km=h0.match(/-k-([0-9a-z]+)$/);if(km){if(SHOPS[km[1]]){SHOP=SHOPS[km[1]];KC=km[1]}h0=h0.slice(0,km.index)}}const m=h0.match(/^#(?:([rbg])-([0-9a-zA-Z]+))?(?:-?u-([0-9a-z]+))?$/);if(!m)return;
+let SHOP="",KC="",EDIT=false,ECO="";const NEVER=new Set();
+function decInto(t,code,set){if(t==="r"){let pos=0,h=false,acc=0;for(const ch of code){const v=AL62.indexOf(ch);if(v<0)return;acc+=v;if(v===61)continue;if(h)for(let k=0;k<acc;k++)set.add(pos+k);pos+=acc;acc=0;h=!h}return}
+  const base=t==="b"?62n:36n,al=t==="b"?AL62:AL62.slice(0,36);let b=0n;for(const ch of code){const v=al.indexOf(ch);if(v<0)return;b=b*base+BigInt(v)}let i=0;while(b>0n){if(b&1n)set.add(i);b>>=1n;i++}}
+function readHide0(){HIDE.clear();NEVER.clear();CUST="";SHOP="";KC="";EDIT=false;ECO="";let h0=location.hash||"";const ti=h0.indexOf("~");if(ti>=0&&h0.indexOf("#of-")!==0){try{SHOP=decodeURIComponent(h0.slice(ti+1)).trim().slice(0,80)}catch(e){}h0=h0.slice(0,ti)}{const km=h0.match(/-k-([0-9a-z]+)$/);if(km){if(SHOPS[km[1]]){SHOP=SHOPS[km[1]];KC=km[1]}h0=h0.slice(0,km.index)}}
+  if(h0.indexOf("#of-")!==0&&h0.indexOf("#")===0)h0="#-"+h0.slice(1);
+  if(/-ed$/.test(h0)){EDIT=true;h0=h0.slice(0,-3);if(SHOP.charAt(0)==="@"){ECO=SHOP.slice(1);SHOP=""}}
+  {const xm=h0.match(/-x([rb])-([0-9a-zA-Z]+)/);if(xm){decInto(xm[1],xm[2],NEVER);h0=h0.slice(0,xm.index)+h0.slice(xm.index+xm[0].length)}}
+  if(h0.indexOf("#-")===0)h0="#"+h0.slice(2);const m=h0.match(/^#(?:([rbg])-([0-9a-zA-Z]+))?(?:-?u-([0-9a-z]+))?$/);if(!m)return;
   if(m[3])CUST=m[3];if(!m[1])return;const code=m[2];
   if(m[1]==="r"){let pos=0,h=false,acc=0;for(const ch of code){const v=AL62.indexOf(ch);if(v<0)return;acc+=v;if(v===61)continue;if(h)for(let k=0;k<acc;k++)HIDE.add(pos+k);pos+=acc;acc=0;h=!h}return}
   const base=m[1]==="b"?62n:36n,al=m[1]==="b"?AL62:AL62.slice(0,36);let b=0n;for(const ch of code){const v=al.indexOf(ch);if(v<0)return;b=b*base+BigInt(v)}
   let i=0;while(b>0n){if(b&1n)HIDE.add(i);b>>=1n;i++}}
 const OFFP=[76,77,78,79,80,81,82,83,84,85];
-function readHide(){readHide0();if(!HIDE.size)CHAIN_ONLY.forEach(i=>HIDE.add(i));OFFP.forEach(i=>HIDE.add(i))}
+function readHide(){readHide0();if(EDIT){OFFP.forEach(i=>NEVER.add(i));document.body.classList.add("edit");return}document.body.classList.remove("edit");if(!HIDE.size)CHAIN_ONLY.forEach(i=>HIDE.add(i));OFFP.forEach(i=>HIDE.add(i))}
 readHide();
 window.addEventListener("hashchange",()=>{readHide();render();updateBar()});
 const DRAFT_KEY="order-draft-v1";
@@ -257,8 +270,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function render(){
   const q=query.trim();
   const rows=PRODUCTS.filter(p=>{
-    if(HIDE.has(p.i)) return false;
-    if(sec==="__sel") return qty[p.i]>0;
+    if(NEVER.has(p.i)) return false;
+    if(HIDE.has(p.i)&&!EDIT) return false;
+    if(sec==="__sel") return EDIT?!HIDE.has(p.i):qty[p.i]>0;
     if(sec && p.sec!==sec) return false;
     if(q && !(p.n.includes(q)||p.k.includes(q)||p.cat.includes(q)||p.s.includes(q))) return false;
     return true;
@@ -267,21 +281,31 @@ function render(){
   rows.forEach(p=>{const key=p.sec+"|"+p.cat;if(!cur||cur.key!==key){cur={key,sec:p.sec,cat:p.cat,items:[]};groups.push(cur)}cur.items.push(p)});
   const list=document.getElementById("list");
   if(!rows.length){list.innerHTML=`<p class="empty">${sec==="__sel"?"עוד לא נבחרו מוצרים":"לא נמצאו מוצרים"}</p>`;return}
-  list.innerHTML=groups.map(g=>`<section class="group"><div class="group-head"><h3>${esc(g.cat)}</h3><span class="chip ${chipClass(g.sec)}">${esc(g.sec)}</span></div><div class="grid">${g.items.map(card).join("")}</div></section>`).join("");
+  list.innerHTML=(EDIT?`<div class="edhead">✏️ עריכת גיוון: ${esc(ECO||SHOP||"לקוח")}<br><small style="font-weight:500">לחיצה על הכפתור ליד מוצר מסתירה או מחזירה אותו. בסוף לוחצים "💾 שמירה בניהול".</small></div>`:"")+groups.map(g=>`<section class="group"><div class="group-head"><h3>${esc(g.cat)}</h3><span class="chip ${chipClass(g.sec)}">${esc(g.sec)}</span>${EDIT?`<span style="margin-inline-start:auto"><button class="eg" data-eg="${esc(g.key)}" data-v="1">הכל</button><button class="eg" data-eg="${esc(g.key)}" data-v="0">כלום</button></span>`:""}</div><div class="grid">${g.items.map(card).join("")}</div></section>`).join("");
 }
 function card(p){
   const v=qty[p.i]||0;
   const th=p.img?`<img src="img/${p.k}.jpg" alt="" loading="lazy">`:`<span>${esc(p.n.trim()[0]||"")}</span>`;
   const meta=[p.s, p.u?`${p.u} יח׳ בקרטון`:"", p.k?`ברקוד ${p.k}`:""].filter(Boolean).map(m=>`<span>${esc(m)}</span>`).join("");
+  if(EDIT){const off=HIDE.has(p.i);return `<div class="item${off?" eoff":""}" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div><button class="eb" data-e="1">${off?"✕ מוסתר – להחזיר":"✓ מופיע – להסתיר"}</button></div></div>`}
   return `<div class="item${v?" has":""}" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div>
   <div class="qty"><button class="minus" data-a="-" aria-label="הפחתה">−</button><input id="q${p.i}" inputmode="numeric" value="${v||""}" placeholder="0" aria-label="כמות ${esc(p.n)}"><button class="plus" data-a="+" aria-label="הוספה">+</button><span class="unit">${unitOf(p)}</span></div></div></div>`;
 }
 function setQty(i,v){v=Math.max(0,Math.min(999,parseInt(v,10)||0));if(v)qty[i]=v;else delete qty[i];save();updateBar();
   const el=document.querySelector(`.item[data-i="${i}"]`);if(el){el.classList.toggle("has",!!v);const inp=el.querySelector("input");if(document.activeElement!==inp)inp.value=v||""}}
+document.getElementById("list").addEventListener("click",e=>{if(!EDIT)return;const eb=e.target.closest("button[data-e]");if(eb){const i=+eb.closest(".item").dataset.i;if(HIDE.has(i))HIDE.delete(i);else HIDE.add(i);const el=eb.closest(".item");const off=HIDE.has(i);el.classList.toggle("eoff",off);eb.textContent=off?"✕ מוסתר – להחזיר":"✓ מופיע – להסתיר";updateBar();return}
+  const g=e.target.closest("button[data-eg]");if(g){const [s0,c0]=g.dataset.eg.split("|");PRODUCTS.forEach(p=>{if(p.sec===s0&&p.cat===c0&&!NEVER.has(p.i)){if(g.dataset.v==="1")HIDE.delete(p.i);else HIDE.add(p.i)}});render();updateBar()}});
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".item").dataset.i;setQty(i,(qty[i]||0)+(b.dataset.a==="+"?1:-1))});
 document.getElementById("list").addEventListener("input",e=>{if(e.target.matches(".qty input")){const i=+e.target.closest(".item").dataset.i;setQty(i,e.target.value.replace(/\D/g,""))}});
 function chosen(){return PRODUCTS.filter(p=>qty[p.i]>0&&!HIDE.has(p.i))}
-function updateBar(){const c=chosen();const n=c.length,tot=c.reduce((a,p)=>a+qty[p.i],0);
+function edPayload(){const L=[...HIDE].filter(i=>!NEVER.has(i)).sort((a,b)=>a-b);const R=[];for(let k=0;k<L.length;){let j=k;while(j+1<L.length&&L[j+1]===L[j]+1)j++;R.push(j>k?L[k].toString(36)+"_"+L[j].toString(36):L[k].toString(36));k=j+1}
+  return "#as-"+(ECO?"co":"u-"+CUST)+"-h-"+R.join(".")+(ECO?"~"+encodeURIComponent(ECO):"")}
+function updateBar(){if(EDIT){const all=PRODUCTS.filter(p=>!NEVER.has(p.i));const on=all.filter(p=>!HIDE.has(p.i)).length;
+  document.getElementById("sum").innerHTML=`${on} מתוך ${all.length} מוצרים מופיעים<small>מצב עריכת גיוון</small>`;
+  let sv=document.getElementById("edsave");if(!sv){sv=document.createElement("a");sv.id="edsave";sv.className="btn";sv.target="_blank";sv.rel="noopener";sv.textContent="💾 שמירה בניהול";document.querySelector(".bar").appendChild(sv);
+    sv.addEventListener("click",()=>{const u=sv.href;try{const ta=document.createElement("textarea");ta.value=u;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,u.length);document.execCommand("copy");ta.remove()}catch(e){}try{if(navigator.clipboard)navigator.clipboard.writeText(u).catch(()=>{})}catch(e){}})}
+  sv.href="https://claude.ai/artifact/SGNBtseESwZTFpyGVHEcCE"+edPayload();return}
+  const c=chosen();const n=c.length,tot=c.reduce((a,p)=>a+qty[p.i],0);
   document.getElementById("sum").innerHTML=n?`${n} מוצרים בהזמנה<small>סה״כ ${tot} קרטונים / יחידות</small>`:`אין מוצרים בהזמנה<small>בחרו כמות ליד כל מוצר</small>`;
   document.getElementById("review").disabled=!n}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{sec=t.dataset.sec;document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===t));render();window.scrollTo({top:0})}));
@@ -334,6 +358,7 @@ function setTopH(){document.documentElement.style.setProperty("--top-h",document
 window.addEventListener("resize",setTopH);setTopH();
 document.getElementById("enter").addEventListener("click",()=>{document.getElementById("welcome").hidden=true;try{sessionStorage.setItem("entered","1")}catch(e){};setTopH()});
 try{if(sessionStorage.getItem("entered"))document.getElementById("welcome").hidden=true}catch(e){}
+if(EDIT)document.getElementById("welcome").hidden=true;
 render();updateBar();
 function parseOF(h){if(!h||h.indexOf("#of-")!==0)return null;let tail="";const ti=h.indexOf("~");if(ti>=0){try{tail=decodeURIComponent(h.slice(ti+1))}catch(e){tail=h.slice(ti+1)}h=h.slice(0,ti)}
   const parts=h.slice(4).split("-");const cust=parts[0];let d="",t=0,items=[],kc="";const di=parts.indexOf("d"),tI=parts.indexOf("t"),oi=parts.indexOf("o"),kI=parts.indexOf("k");if(kI>0&&(oi<0||kI<oi))kc=parts[kI+1]||"";
