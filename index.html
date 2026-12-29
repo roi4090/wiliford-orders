@@ -88,6 +88,9 @@ label.f textarea{min-height:44px;resize:vertical}
 .chip.קפואים{background:var(--frozen)}.chip.מוצרי.חלב,.chip.dairy{background:var(--dairy)}.chip.deli{background:var(--deli)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
+.item.oos{opacity:.55}.item.oos .name{text-decoration:line-through}
+.oosb{display:inline-block;margin-top:6px;background:#fde8e8;color:#b42318;border:1px solid #f5b5b0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
+.backl{font-size:15px;line-height:1.7;margin:8px 0 14px}
 .item.has{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .item.eoff{opacity:.42;filter:grayscale(1)}
 .prev{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -246,6 +249,12 @@ body.edit .customer,body.edit #review{display:none}
   <div id="prev-list" class="pl"></div>
   <div class="acts"><button class="btn" id="prev-yes">כן, לטעון את ההזמנה הקודמת ולערוך</button><button class="btn ghost" id="prev-no">לא, להתחיל הזמנה חדשה</button></div>
 </div></div>
+<div class="prev" id="back" hidden role="dialog" aria-modal="true" aria-labelledby="back-h"><div class="box">
+  <h2 id="back-h">🎉 חזר למלאי</h2>
+  <div class="note">המוצרים האלה חזרו למלאי ואפשר להזמין אותם שוב:</div>
+  <div id="back-list" class="backl"></div>
+  <div class="acts"><button class="btn" id="back-ok">מעולה, הבנתי</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -274,6 +283,13 @@ window.addEventListener("hashchange",()=>{readHide();render();updateBar()});
 const DRAFT_KEY="order-draft-v1";
 let qty={}, sec="", query="";
 const LAST_KEY="order-last-v1";
+const OUT=new Set();let BACK=[];const ACK_KEY="stock-ack-v1";
+const STOCK=fetch("stock.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j)return;
+  const byK={};PRODUCTS.forEach(p=>{if(p.k)byK[p.k]=p});
+  (j.out||[]).forEach(k=>{const p=byK[k];if(p)OUT.add(p.i)});
+  const now=Date.now();BACK=Object.entries(j.back||{}).map(([k,d])=>({p:byK[k],d})).filter(x=>x.p&&!OUT.has(x.p.i)&&now-new Date(x.d).getTime()<14*864e5);
+  let ch=false;OUT.forEach(i=>{if(qty[i]){delete qty[i];ch=true}});if(ch)save();
+  if(typeof render==="function"&&!EDIT){render();updateBar()}});
 try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");qty=d.qty||{};
   if(!d.v&&Object.keys(qty).length){try{if(!localStorage.getItem(LAST_KEY))localStorage.setItem(LAST_KEY,JSON.stringify({qty,t:0}))}catch(e){}qty={}}
   ["store","notes"].forEach(k=>{if(d[k])document.getElementById(k).value=d[k]})}catch(e){}
@@ -283,9 +299,16 @@ function save(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({v:2,qty,store
 function markSent(){const q={};Object.keys(qty).forEach(k=>{if(qty[k]>0)q[k]=qty[k]});if(!Object.keys(q).length)return;try{localStorage.setItem(LAST_KEY,JSON.stringify({qty:q,t:Date.now()}));localStorage.setItem(DRAFT_KEY,JSON.stringify({v:2,qty:{},store:store.value,notes:""}))}catch(e){}}
 function prevOrder(){if(EDIT||(location.hash||"").indexOf("#of-")===0)return null;if(Object.keys(qty).some(k=>qty[k]>0))return null;
   let L=null;try{L=JSON.parse(localStorage.getItem(LAST_KEY)||"null")}catch(e){}if(!L||!L.qty)return null;
-  const items=PRODUCTS.filter(p=>L.qty[p.i]>0&&!HIDE.has(p.i));return items.length?{L,items}:null}
-function showPrev(){const o=prevOrder();if(!o)return;const dt=o.L.t?new Date(o.L.t):null;
-  document.getElementById("prev-sub").textContent=(dt?`מתאריך ${dt.getDate()}/${dt.getMonth()+1} · `:"")+`${o.items.length} מוצרים`;
+  const all=PRODUCTS.filter(p=>L.qty[p.i]>0&&!HIDE.has(p.i));const items=all.filter(p=>!OUT.has(p.i));return items.length?{L,items,oos:all.filter(p=>OUT.has(p.i))}:null}
+function showPrev(){STOCK.then(showPrev0)}
+function showBack(){if(EDIT||!BACK.length)return;let A={};try{A=JSON.parse(localStorage.getItem(ACK_KEY)||"{}")}catch(e){}
+  const L=BACK.filter(x=>!HIDE.has(x.p.i)&&A[x.p.k]!==x.d);if(!L.length)return;
+  document.getElementById("back-list").innerHTML=L.map(x=>`✅ ${esc(x.p.n)}${x.p.s?" "+esc(x.p.s):""}`).join("<br>");const w=document.getElementById("back");w.hidden=false;
+  document.getElementById("back-ok").onclick=()=>{L.forEach(x=>{A[x.p.k]=x.d});try{localStorage.setItem(ACK_KEY,JSON.stringify(A))}catch(e){}w.hidden=true;showPrev1()}}
+let PREVQ=null;function showPrev1(){if(PREVQ){const f=PREVQ;PREVQ=null;f()}}
+function showPrev0(){const go=()=>{const o=prevOrder();if(!o)return;showPrevO(o)};PREVQ=go;showBack();if(document.getElementById("back").hidden)showPrev1()}
+function showPrevO(o){const dt=o.L.t?new Date(o.L.t):null;
+  document.getElementById("prev-sub").textContent=(dt?`מתאריך ${dt.getDate()}/${dt.getMonth()+1} · `:"")+`${o.items.length} מוצרים`+(o.oos.length?` · ${o.oos.length} אין במלאי ולא ייטענו`:"");
   document.getElementById("prev-list").innerHTML=o.items.slice(0,8).map(p=>`${esc(p.n)} – <b>${o.L.qty[p.i]}</b> ${unitOf(p)}`).join("<br>")+(o.items.length>8?`<br>ועוד ${o.items.length-8} מוצרים…`:"");
   const w=document.getElementById("prev");w.hidden=false;
   document.getElementById("prev-yes").onclick=()=>{o.items.forEach(p=>{qty[p.i]=o.L.qty[p.i]});save();w.hidden=true;sec="__sel";document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sec==="__sel"));render();updateBar();toast("ההזמנה הקודמת נטענה – אפשר לשנות כמויות")};
@@ -313,16 +336,17 @@ function card(p){
   const th=p.img?`<img src="img/${p.k}.jpg" alt="" loading="lazy">`:`<span>${esc(p.n.trim()[0]||"")}</span>`;
   const meta=[p.s, p.u?`${p.u} יח׳ בקרטון`:"", p.b?`ברקוד ${p.b}`:(p.k?`מק״ט ${p.k}`:"")].filter(Boolean).map(m=>`<span>${esc(m)}</span>`).join("");
   if(EDIT){const off=HIDE.has(p.i);return `<div class="item${off?" eoff":""}" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div><button class="eb" data-e="1">${off?"✕ מוסתר – להחזיר":"✓ מופיע – להסתיר"}</button></div></div>`}
+  if(OUT.has(p.i))return `<div class="item oos" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div><span class="oosb">⛔ אין במלאי כרגע</span></div></div>`;
   return `<div class="item${v?" has":""}" data-i="${p.i}"><div class="thumb">${th}</div><div class="info"><div class="name">${esc(p.n)}</div><div class="meta">${meta}</div>
   <div class="qty"><button class="minus" data-a="-" aria-label="הפחתה">−</button><input id="q${p.i}" inputmode="numeric" value="${v||""}" placeholder="0" aria-label="כמות ${esc(p.n)}"><button class="plus" data-a="+" aria-label="הוספה">+</button><span class="unit">${unitOf(p)}</span></div></div></div>`;
 }
-function setQty(i,v){v=Math.max(0,Math.min(999,parseInt(v,10)||0));if(v)qty[i]=v;else delete qty[i];save();updateBar();
+function setQty(i,v){if(OUT.has(i))return;v=Math.max(0,Math.min(999,parseInt(v,10)||0));if(v)qty[i]=v;else delete qty[i];save();updateBar();
   const el=document.querySelector(`.item[data-i="${i}"]`);if(el){el.classList.toggle("has",!!v);const inp=el.querySelector("input");if(document.activeElement!==inp)inp.value=v||""}}
 document.getElementById("list").addEventListener("click",e=>{if(!EDIT)return;const eb=e.target.closest("button[data-e]");if(eb){const i=+eb.closest(".item").dataset.i;if(HIDE.has(i))HIDE.delete(i);else HIDE.add(i);const el=eb.closest(".item");const off=HIDE.has(i);el.classList.toggle("eoff",off);eb.textContent=off?"✕ מוסתר – להחזיר":"✓ מופיע – להסתיר";updateBar();return}
   const g=e.target.closest("button[data-eg]");if(g){const [s0,c0]=g.dataset.eg.split("|");PRODUCTS.forEach(p=>{if(p.sec===s0&&p.cat===c0&&!NEVER.has(p.i)){if(g.dataset.v==="1")HIDE.delete(p.i);else HIDE.add(p.i)}});render();updateBar()}});
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".item").dataset.i;setQty(i,(qty[i]||0)+(b.dataset.a==="+"?1:-1))});
 document.getElementById("list").addEventListener("input",e=>{if(e.target.matches(".qty input")){const i=+e.target.closest(".item").dataset.i;setQty(i,e.target.value.replace(/\D/g,""))}});
-function chosen(){return PRODUCTS.filter(p=>qty[p.i]>0&&!HIDE.has(p.i))}
+function chosen(){return PRODUCTS.filter(p=>qty[p.i]>0&&!HIDE.has(p.i)&&!OUT.has(p.i))}
 function edPayload(){const L=[...HIDE].filter(i=>!NEVER.has(i)).sort((a,b)=>a-b);const R=[];for(let k=0;k<L.length;){let j=k;while(j+1<L.length&&L[j+1]===L[j]+1)j++;R.push(j>k?L[k].toString(36)+"_"+L[j].toString(36):L[k].toString(36));k=j+1}
   return "#as-"+(ECO?"co":"u-"+CUST)+"-h-"+R.join(".")+(ECO?"~"+encodeURIComponent(ECO):"")}
 function updateBar(){if(EDIT){const all=PRODUCTS.filter(p=>!NEVER.has(p.i));const on=all.filter(p=>!HIDE.has(p.i)).length;
